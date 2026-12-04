@@ -65,7 +65,7 @@ export function QuotaBarChart({ quotas, className = "" }: QuotaBarChartProps): R
           />
           <Tooltip
             contentStyle={{ backgroundColor: "#1e293b", border: "1px solid #334155", borderRadius: 8, color: "#f1f5f9", fontSize: 12 }}
-            formatter={(value: number) => [`${value.toFixed(1)}%`, "Used"]}
+            formatter={(value) => typeof value !== "number" ? null : [`${value.toFixed(1)}%`, "Used"]}
           />
           <Bar dataKey="used" radius={[4, 4, 0, 0]}>
             {chartData.map((entry, index) => (

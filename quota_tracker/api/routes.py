@@ -45,22 +45,36 @@ def _build_cost_exprs(pricing: dict[str, ModelPricing]) -> dict[str, str]:
     cases_input = []
     cases_output = []
     cases_cached = []
+    configured_keys = {key.lower() for key in pricing}
     for key, p in pricing.items():
         if ":" not in key:
             continue
         pid, model = key.split(":", 1)
         m_esc = model.replace("'", "''").lower()
         p_esc = pid.replace("'", "''").lower()
-        cond = f"WHEN LOWER(provider_id) = '{p_esc}' AND LOWER(model_name) = '{m_esc}' THEN "
-        input_tokens_expr = (
-            "max(input_tokens - cached_tokens, 0)" if p_esc == "codex" else "input_tokens"
+        names = [f"'{m_esc}'"]
+        # Antigravity CLI can record the thinking level in the model ID.
+        if p_esc == "antigravity" and m_esc in {
+            "gemini-4-neon",
+            "gemini-4-carbon",
+            "gemini-4-hydrogen",
+            "gemini-4-argon",
+        }:
+            names.extend(
+                f"'{m_esc}-{effort}'"
+                for effort in ("low", "medium", "high", "xhigh")
+                if f"{p_esc}:{m_esc}-{effort}" not in configured_keys
+            )
+        cond = (
+            f"WHEN LOWER(provider_id) = '{p_esc}' "
+            f"AND LOWER(model_name) IN ({', '.join(names)}) THEN "
         )
         cases_total.append(
-            f"{cond} ({input_tokens_expr} * {p.input_1m} + "
+            f"{cond} (input_tokens * {p.input_1m} + "
             f"cached_tokens * {p.cached_1m} + "
             f"output_tokens * {p.output_1m}) / 1000000.0"
         )
-        cases_input.append(f"{cond} ({input_tokens_expr} * {p.input_1m}) / 1000000.0")
+        cases_input.append(f"{cond} (input_tokens * {p.input_1m}) / 1000000.0")
         cases_output.append(f"{cond} (output_tokens * {p.output_1m}) / 1000000.0")
         cases_cached.append(f"{cond} (cached_tokens * {p.cached_1m}) / 1000000.0")
 
@@ -75,16 +89,6 @@ def _build_cost_exprs(pricing: dict[str, ModelPricing]) -> dict[str, str]:
         "output_cost": make_case(cases_output, "output_cost"),
         "cached_cost": make_case(cases_cached, "cached_cost"),
     }
-
-
-def _input_tokens_sum_expr() -> str:
-    """Return billable non-cached input tokens for providers where cache is a subset."""
-
-    return (
-        "SUM(CASE "
-        "WHEN LOWER(provider_id) = 'codex' THEN max(input_tokens - cached_tokens, 0) "
-        "ELSE input_tokens END) as input_tokens"
-    )
 
 
 def _normalize_iso_param(value: str | None) -> str | None:
@@ -495,7 +499,7 @@ def register_routes(
             apply_migrations(conn)
             query = (
                 f"SELECT {expr} as bucket, "
-                f"{_input_tokens_sum_expr()}, "
+                "SUM(input_tokens) as input_tokens, "
                 "SUM(output_tokens) as output_tokens, "
                 "SUM(cached_tokens) as cached_tokens, "
                 "SUM(reasoning_tokens) as reasoning_tokens, "

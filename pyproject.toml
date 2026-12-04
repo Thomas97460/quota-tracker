@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "quota-tracker"
-version = "0.2.9"
+version = "0.2.10"
 description = "Quota tracker daemon and API"
 readme = "README.md"
 license = "MIT"
@@ -86,5 +86,6 @@ ignore-nested-classes = false
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18.0",
     "pytest-cov>=7.1.0",
 ]

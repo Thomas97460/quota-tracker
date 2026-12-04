@@ -99,7 +99,7 @@ export function ModelBarChart({
               color: "#F4F5F8",
               fontSize: 16,
             }}
-            formatter={(value: number) => [formatLargeNumber(value), "Tokens"]}
+            formatter={(value) => typeof value !== "number" ? null : [formatLargeNumber(value), "Tokens"]}
           />
           <Bar dataKey="tokens" radius={[0, 4, 4, 0]}>
             {chartData.map((entry, index) => (

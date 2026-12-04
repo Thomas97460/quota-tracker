@@ -151,7 +151,7 @@ export function StackedTokenChart({
     <div className={className} style={{ width: "100%" }}>
       <div style={{ width: "100%", height: 240 }}>
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+          <AreaChart<(typeof data)[number]> data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
             <XAxis
               dataKey="bucket"
@@ -177,8 +177,8 @@ export function StackedTokenChart({
                 fontSize: 16,
               }}
               labelStyle={{ color: "#767B8A", fontSize: 15 }}
-              labelFormatter={(v: string) => formatTimeBucket(v)}
-              formatter={(value: number, name: string) => [formatter(value), name]}
+              labelFormatter={(label) => typeof label === "string" ? formatTimeBucket(label) : label}
+              formatter={(value, name) => typeof value !== "number" ? null : [formatter(value), name]}
             />
             {series.filter(s => !hiddenSeries.has(s.key)).map(({ key, color }) => (
               <Area

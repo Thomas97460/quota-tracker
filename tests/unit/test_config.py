@@ -40,7 +40,7 @@ def test_default_pricing_includes_latest_codex_models() -> None:
     assert pricing["codex:gpt-reserve"] == ModelPricing(
         input_1m=0.10, cached_1m=0.01, output_1m=0.50
     )
-    assert pricing["codex:gpt-5.6"] == ModelPricing(input_1m=4.00, cached_1m=0.40, output_1m=20.00)
+    assert pricing["codex:gpt-5.6"] == ModelPricing(input_1m=5.00, cached_1m=0.50, output_1m=30.00)
     assert pricing["codex:gpt-5.6-sol"] == pricing["codex:gpt-5.6"]
     assert pricing["codex:gpt-5.6-terra"] == ModelPricing(
         input_1m=2.00, cached_1m=0.20, output_1m=12.00
@@ -231,8 +231,8 @@ def test_default_pricing_includes_november_2026_models() -> None:
         "claude-fable-5.2": ModelPricing(input_1m=8.00, cached_1m=0.20, output_1m=40.00),
         "claude-sonnet-5.5": ModelPricing(input_1m=2.00, cached_1m=0.10, output_1m=10.00),
         "claude-haiku-5.5": ModelPricing(input_1m=0.10, cached_1m=0.01, output_1m=0.50),
-        "gemini-4-carbon": ModelPricing(input_1m=2.00, cached_1m=0.10, output_1m=10.00),
-        "gemini-4-argon": ModelPricing(input_1m=2.00, cached_1m=0.10, output_1m=10.00),
+        "gemini-4-carbon": ModelPricing(input_1m=4.00, cached_1m=0.20, output_1m=20.00),
+        "gemini-4-argon": ModelPricing(input_1m=4.00, cached_1m=0.20, output_1m=20.00),
         "gemini-4-neon": ModelPricing(input_1m=3.00, cached_1m=0.15, output_1m=15.00),
         "gemini-4-hydrogen": ModelPricing(input_1m=1.50, cached_1m=0.075, output_1m=7.50),
         "mai-code-2": ModelPricing(input_1m=0.50, cached_1m=0.025, output_1m=2.50),
@@ -301,7 +301,7 @@ def test_load_config_backfills_pricing_for_new_models(tmp_path) -> None:
 def test_load_config_replaces_superseded_defaults_but_preserves_custom_prices(tmp_path) -> None:
     config_path = tmp_path / "config.json"
     saved = AppConfig()
-    saved.pricing["codex:gpt-5.6"] = ModelPricing(input_1m=5.00, cached_1m=0.50, output_1m=30.00)
+    saved.pricing["codex:gpt-5.6"] = ModelPricing(input_1m=4.00, cached_1m=0.40, output_1m=20.00)
     saved.pricing["codex:gpt-5"] = ModelPricing(input_1m=2.50, cached_1m=0.25, output_1m=15.00)
     saved.pricing["copilot:gpt-5.6-sol"] = ModelPricing(
         input_1m=2.00, cached_1m=0.20, output_1m=10.00
@@ -314,7 +314,7 @@ def test_load_config_replaces_superseded_defaults_but_preserves_custom_prices(tm
     loaded = load_config(str(config_path))
 
     assert loaded.pricing["codex:gpt-5.6"] == ModelPricing(
-        input_1m=4.00, cached_1m=0.40, output_1m=20.00
+        input_1m=5.00, cached_1m=0.50, output_1m=30.00
     )
     assert loaded.pricing["copilot:gpt-5.6-sol"] == ModelPricing(
         input_1m=4.00, cached_1m=0.40, output_1m=20.00
@@ -325,3 +325,24 @@ def test_load_config_replaces_superseded_defaults_but_preserves_custom_prices(tm
     assert loaded.pricing["gemini:gemini-3.6-flash"] == ModelPricing(
         input_1m=99.00, cached_1m=9.00, output_1m=99.00
     )
+
+
+def test_december_catalog_upgrades_saved_prices(tmp_path) -> None:
+    config_path = tmp_path / "config.json"
+    saved = AppConfig(pricing={})
+    promo = ModelPricing(input_1m=2, cached_1m=0.1, output_1m=10)
+    custom = promo.model_copy(update={"cached_1m": 0.12})
+    saved.pricing = {
+        "gemini:gemini-4-carbon": promo,
+        "antigravity:gemini-4-argon": custom,
+    }
+    save_config(saved, str(config_path))
+
+    pricing = load_config(str(config_path)).pricing
+    assert pricing["gemini:gemini-4-carbon"] == ModelPricing(
+        input_1m=4, cached_1m=0.2, output_1m=20
+    )
+    assert pricing["antigravity:gemini-4-argon"] == custom
+    assert pricing["codex:gpt-6-rosalind"] == ModelPricing(input_1m=10, cached_1m=1, output_1m=50)
+    assert pricing["codex:gpt-6-cyber"] == ModelPricing(input_1m=20, cached_1m=2, output_1m=100)
+    assert pricing["codex:gpt-6.2-astra-law"] == pricing["codex:gpt-6.2-astra"]

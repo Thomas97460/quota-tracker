@@ -34,12 +34,12 @@ class ModelPricing(BaseModel):
 
 
 def get_default_pricing() -> dict[str, ModelPricing]:
-    """Return default standard/default-tier pricing as of 2026-11-21."""
+    """Return default standard/default-tier pricing as of 2026-12-04."""
 
     # Key format: "provider_id:model_name"
     # Prices are per 1M tokens in USD.
     defaults = {
-        # OpenAI (via Codex or future direct provider)
+        # Standard short-context text rates from developers.openai.com/api/docs/pricing.
         "codex:gpt-6.2-astra": ModelPricing(input_1m=8.00, cached_1m=0.4, output_1m=40.00),
         "codex:gpt-6.2-sol": ModelPricing(input_1m=2.00, cached_1m=0.1, output_1m=10.00),
         "codex:gpt-6.1-terra": ModelPricing(input_1m=1.00, cached_1m=0.05, output_1m=5.00),
@@ -48,13 +48,30 @@ def get_default_pricing() -> dict[str, ModelPricing]:
         "codex:gpt-6-sol": ModelPricing(input_1m=2.00, cached_1m=0.20, output_1m=10.00),
         "codex:gpt-6-luna": ModelPricing(input_1m=0.10, cached_1m=0.01, output_1m=0.50),
         "codex:gpt-reserve": ModelPricing(input_1m=0.10, cached_1m=0.01, output_1m=0.50),
-        "codex:gpt-5.6": ModelPricing(input_1m=4.00, cached_1m=0.40, output_1m=20.00),
-        "codex:gpt-5.6-sol": ModelPricing(input_1m=4.00, cached_1m=0.40, output_1m=20.00),
+        "codex:gpt-5.6": ModelPricing(input_1m=5.00, cached_1m=0.5, output_1m=30.00),
+        "codex:gpt-5.6-sol": ModelPricing(input_1m=5.00, cached_1m=0.5, output_1m=30.00),
         "codex:gpt-5.6-terra": ModelPricing(input_1m=2.00, cached_1m=0.20, output_1m=12.00),
         "codex:gpt-5.6-luna": ModelPricing(input_1m=0.20, cached_1m=0.02, output_1m=1.20),
-        "codex:daybreak-blue": ModelPricing(input_1m=4.00, cached_1m=0.40, output_1m=20.00),
+        "codex:gpt-6.2-astra-law": ModelPricing(input_1m=8.00, cached_1m=0.4, output_1m=40.00),
+        "codex:gpt-6-astra-law": ModelPricing(input_1m=10.00, cached_1m=1, output_1m=50.00),
+        "codex:gpt-6-rosalind": ModelPricing(input_1m=10.00, cached_1m=1, output_1m=50.00),
+        "codex:gpt-rosalind-research": ModelPricing(input_1m=5.00, cached_1m=0.5, output_1m=25.00),
+        "codex:gpt-rosalind-discovery": ModelPricing(input_1m=5.00, cached_1m=0.5, output_1m=25.00),
+        "codex:gpt-6-cyber": ModelPricing(input_1m=20.00, cached_1m=2, output_1m=100.00),
+        "codex:gpt-5.6-cyber": ModelPricing(input_1m=12.50, cached_1m=1.25, output_1m=75.00),
+        "codex:gpt-5.5-cyber-preview": ModelPricing(
+            input_1m=12.50, cached_1m=1.25, output_1m=75.00
+        ),
+        "codex:gpt-daybreak-red-latest": ModelPricing(
+            input_1m=12.50, cached_1m=1.25, output_1m=75.00
+        ),
+        "codex:gpt-daybreak-blue-latest": ModelPricing(
+            input_1m=5.00, cached_1m=0.5, output_1m=30.00
+        ),
+        "codex:gpt-5.3-chat-latest": ModelPricing(input_1m=1.75, cached_1m=0.175, output_1m=14.00),
+        "codex:daybreak-blue": ModelPricing(input_1m=5.00, cached_1m=0.5, output_1m=30.00),
         "codex:daybreak-red": ModelPricing(input_1m=12.50, cached_1m=1.25, output_1m=75.00),
-        "codex:gpt-5.5-rosalind": ModelPricing(input_1m=12.50, cached_1m=1.25, output_1m=75.00),
+        "codex:gpt-5.5-rosalind": ModelPricing(input_1m=5.00, cached_1m=0.5, output_1m=25.00),
         "codex:gpt-5.5": ModelPricing(input_1m=5.00, cached_1m=0.50, output_1m=30.00),
         "codex:gpt-5.5-pro": ModelPricing(input_1m=30.00, output_1m=180.00),
         "codex:gpt-5.4": ModelPricing(input_1m=2.50, cached_1m=0.25, output_1m=15.00),
@@ -62,14 +79,14 @@ def get_default_pricing() -> dict[str, ModelPricing]:
         "codex:gpt-5.4-nano": ModelPricing(input_1m=0.20, cached_1m=0.02, output_1m=1.25),
         "codex:gpt-5.4-pro": ModelPricing(input_1m=30.00, output_1m=180.00),
         "codex:gpt-5.3-codex": ModelPricing(input_1m=1.75, cached_1m=0.175, output_1m=14.00),
-        "codex:gpt-5.3-instant": ModelPricing(input_1m=0.75, cached_1m=0.075, output_1m=4.50),
+        "codex:gpt-5.3-instant": ModelPricing(input_1m=1.75, cached_1m=0.175, output_1m=14.00),
         "codex:gpt-5.2-codex": ModelPricing(input_1m=1.75, cached_1m=0.175, output_1m=14.00),
         "codex:gpt-5.2": ModelPricing(input_1m=1.75, cached_1m=0.175, output_1m=14.00),
-        "codex:gpt-5.1-codex": ModelPricing(input_1m=1.75, cached_1m=0.175, output_1m=14.00),
-        "codex:gpt-5.1-codex-max": ModelPricing(input_1m=3.50, cached_1m=0.35, output_1m=28.00),
-        "codex:gpt-5.1-codex-mini": ModelPricing(input_1m=0.75, cached_1m=0.075, output_1m=4.50),
+        "codex:gpt-5.1-codex": ModelPricing(input_1m=1.25, cached_1m=0.125, output_1m=10.00),
+        "codex:gpt-5.1-codex-max": ModelPricing(input_1m=1.25, cached_1m=0.125, output_1m=10.00),
+        "codex:gpt-5.1-codex-mini": ModelPricing(input_1m=0.25, cached_1m=0.025, output_1m=2.00),
         "codex:gpt-5.1": ModelPricing(input_1m=1.25, cached_1m=0.125, output_1m=10.00),
-        "codex:gpt-5-codex": ModelPricing(input_1m=1.75, cached_1m=0.175, output_1m=14.00),
+        "codex:gpt-5-codex": ModelPricing(input_1m=1.25, cached_1m=0.125, output_1m=10.00),
         "codex:gpt-5": ModelPricing(input_1m=1.25, cached_1m=0.125, output_1m=10.00),
         # Anthropic (Claude)
         "claude:claude-fable-5.2": ModelPricing(input_1m=8.00, cached_1m=0.2, output_1m=40.00),
@@ -101,9 +118,9 @@ def get_default_pricing() -> dict[str, ModelPricing]:
         "claude:claude-haiku-4-5": ModelPricing(input_1m=1.00, cached_1m=0.10, output_1m=5.00),
         "claude:claude-haiku-3.5": ModelPricing(input_1m=0.80, cached_1m=0.08, output_1m=4.00),
         "claude:claude-haiku-3": ModelPricing(input_1m=0.25, cached_1m=0.03, output_1m=1.25),
-        # Google Gemini
-        "gemini:gemini-4-carbon": ModelPricing(input_1m=2.00, cached_1m=0.1, output_1m=10.00),
-        "gemini:gemini-4-argon": ModelPricing(input_1m=2.00, cached_1m=0.1, output_1m=10.00),
+        # Google Gemini (aistudio.google.com/docs/pricing)
+        "gemini:gemini-4-carbon": ModelPricing(input_1m=4.00, cached_1m=0.2, output_1m=20.00),
+        "gemini:gemini-4-argon": ModelPricing(input_1m=4.00, cached_1m=0.2, output_1m=20.00),
         "gemini:gemini-4-neon": ModelPricing(input_1m=3.00, cached_1m=0.15, output_1m=15.00),
         "gemini:gemini-4-hydrogen": ModelPricing(input_1m=1.50, cached_1m=0.075, output_1m=7.50),
         "gemini:gemini-3.8-flash": ModelPricing(input_1m=0.75, cached_1m=0.075, output_1m=3.75),
@@ -127,8 +144,8 @@ def get_default_pricing() -> dict[str, ModelPricing]:
         "gemini:gemini-2.5-pro": ModelPricing(input_1m=1.25, cached_1m=0.125, output_1m=10.00),
         "gemini:gemini-2.5-flash": ModelPricing(input_1m=0.30, cached_1m=0.03, output_1m=2.50),
         "gemini:gemini-2.5-flash-lite": ModelPricing(input_1m=0.10, cached_1m=0.01, output_1m=0.40),
-        "antigravity:gemini-4-carbon": ModelPricing(input_1m=2.00, cached_1m=0.1, output_1m=10.00),
-        "antigravity:gemini-4-argon": ModelPricing(input_1m=2.00, cached_1m=0.1, output_1m=10.00),
+        "antigravity:gemini-4-carbon": ModelPricing(input_1m=4.00, cached_1m=0.2, output_1m=20.00),
+        "antigravity:gemini-4-argon": ModelPricing(input_1m=4.00, cached_1m=0.2, output_1m=20.00),
         "antigravity:gemini-4-neon": ModelPricing(input_1m=3.00, cached_1m=0.15, output_1m=15.00),
         "antigravity:gemini-4-hydrogen": ModelPricing(
             input_1m=1.50, cached_1m=0.075, output_1m=7.50
@@ -192,7 +209,7 @@ def get_default_pricing() -> dict[str, ModelPricing]:
         ),
         "antigravity:claude-sonnet-5": ModelPricing(input_1m=2.00, cached_1m=0.20, output_1m=10.00),
         "antigravity:gpt-oss": ModelPricing(input_1m=2.00, cached_1m=0.20, output_1m=8.00),
-        # GitHub Copilot
+        # GitHub Copilot (docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing)
         "copilot:gpt-6.2-astra": ModelPricing(input_1m=8.00, cached_1m=0.4, output_1m=40.00),
         "copilot:gpt-6.2-sol": ModelPricing(input_1m=2.00, cached_1m=0.1, output_1m=10.00),
         "copilot:gpt-6.1-terra": ModelPricing(input_1m=1.00, cached_1m=0.05, output_1m=5.00),
@@ -238,8 +255,8 @@ def get_default_pricing() -> dict[str, ModelPricing]:
         "copilot:gemini-3.5-flash": ModelPricing(input_1m=1.50, cached_1m=0.15, output_1m=9.00),
         "copilot:gemini-3.6-flash": ModelPricing(input_1m=0.75, cached_1m=0.075, output_1m=3.75),
         "copilot:gemini-3.7-flash": ModelPricing(input_1m=0.75, cached_1m=0.075, output_1m=3.75),
-        "copilot:gemini-4-carbon": ModelPricing(input_1m=2.00, cached_1m=0.1, output_1m=10.00),
-        "copilot:gemini-4-argon": ModelPricing(input_1m=2.00, cached_1m=0.1, output_1m=10.00),
+        "copilot:gemini-4-carbon": ModelPricing(input_1m=4.00, cached_1m=0.2, output_1m=20.00),
+        "copilot:gemini-4-argon": ModelPricing(input_1m=4.00, cached_1m=0.2, output_1m=20.00),
         "copilot:gemini-4-neon": ModelPricing(input_1m=3.00, cached_1m=0.15, output_1m=15.00),
         "copilot:gemini-4-hydrogen": ModelPricing(input_1m=1.50, cached_1m=0.075, output_1m=7.50),
         "copilot:gemini-3.8-flash": ModelPricing(input_1m=0.75, cached_1m=0.075, output_1m=3.75),
@@ -259,8 +276,21 @@ def get_default_pricing() -> dict[str, ModelPricing]:
 
 
 _REPLACED_DEFAULT_PRICES: dict[str, tuple[float, float, float]] = {
-    "codex:gpt-5.6": (5.00, 0.50, 30.00),
-    "codex:gpt-5.6-sol": (5.00, 0.50, 30.00),
+    "copilot:gemini-4-argon": (2.0, 0.1, 10.0),
+    "copilot:gemini-4-carbon": (2.0, 0.1, 10.0),
+    "antigravity:gemini-4-argon": (2.0, 0.1, 10.0),
+    "antigravity:gemini-4-carbon": (2.0, 0.1, 10.0),
+    "gemini:gemini-4-argon": (2.0, 0.1, 10.0),
+    "gemini:gemini-4-carbon": (2.0, 0.1, 10.0),
+    "codex:gpt-5.1-codex-mini": (0.75, 0.075, 4.5),
+    "codex:gpt-5.1-codex-max": (3.5, 0.35, 28.0),
+    "codex:gpt-5.1-codex": (1.75, 0.175, 14.0),
+    "codex:gpt-5-codex": (1.75, 0.175, 14.0),
+    "codex:gpt-5.3-instant": (0.75, 0.075, 4.5),
+    "codex:gpt-5.5-rosalind": (12.5, 1.25, 75.0),
+    "codex:daybreak-blue": (4.0, 0.4, 20.0),
+    "codex:gpt-5.6": (4.0, 0.4, 20.0),
+    "codex:gpt-5.6-sol": (4.0, 0.4, 20.0),
     "codex:gpt-5.6-terra": (2.50, 0.25, 15.00),
     "codex:gpt-5.6-luna": (1.00, 0.10, 6.00),
     "codex:gpt-5.2": (2.50, 0.25, 15.00),

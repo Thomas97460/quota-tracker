@@ -257,7 +257,8 @@ def test_codex_cached_tokens_are_not_double_counted(tmp_path: Path) -> None:
                     timestamp="2026-01-01T00:01:00+00:00",
                     model_name="gpt-5",
                     source="local_log",
-                    input_tokens=10,
+                    # Codex ingestion stores uncached input separately.
+                    input_tokens=2,
                     output_tokens=5,
                     cached_tokens=8,
                     reasoning_tokens=0,
@@ -339,3 +340,26 @@ def test_quota_downsampling(tmp_path: Path) -> None:
     data = resp.json()
     assert data["downsampled"] is True
     assert len(data["items"]) <= 15  # Sufficiently small number of buckets
+
+
+def test_antigravity_effort_variant_uses_base_or_custom_price(tmp_path: Path) -> None:
+    db_path = tmp_path / "api.sqlite3"
+    _seed(db_path)
+    conn = connect_db(str(db_path))
+    try:
+        with write_transaction(conn):
+            conn.execute(
+                "UPDATE token_usage_history SET provider_id='antigravity', "
+                "model_name='gemini-4-neon-xhigh', input_tokens=1000000, "
+                "cached_tokens=0, output_tokens=0"
+            )
+    finally:
+        conn.close()
+
+    client = TestClient(create_app(db_path=db_path, config_path=tmp_path / "config.json"))
+    assert client.get("/api/token-usage").json()["items"][0]["estimated_cost"] == 3
+    response = client.patch(
+        "/api/config", json={"pricing": {"antigravity:gemini-4-neon-xhigh": {"input_1m": 9}}}
+    )
+    assert response.status_code == 200
+    assert client.get("/api/token-usage").json()["items"][0]["estimated_cost"] == 9

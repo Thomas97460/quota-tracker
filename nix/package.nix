@@ -12,7 +12,7 @@ let
     pname = "${pname}-frontend";
     inherit version;
     src = ../frontend;
-    npmDepsHash = "sha256-CzfezurcDIJJxCDNb/+5+2r+tutqZ1pIEBSNRw1c/Qg=";
+    npmDepsHash = "sha256-QmOa5vza4idSLLu0suLPQaS6D/VtDk0XR1S7k+hy7Wk=";
     npmBuildScript = "build";
 
     installPhase = ''
@@ -42,6 +42,7 @@ python314Packages.buildPythonApplication {
 
   nativeCheckInputs = with python314Packages; [
     pytestCheckHook
+    httpx2
     pytest-cov
   ];
 

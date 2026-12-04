@@ -80,11 +80,15 @@ export function filterCodexQuotas(rows: QuotaRow[]): QuotaRow[] {
 }
 
 // Gemini family order for display (most important first).
-const GEMINI_FAMILY_ORDER = ["pro", "flash", "flash-lite"] as const
+const GEMINI_4_MODELS = ["gemini-4-neon", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-4-argon"] as const
+const GEMINI_FAMILY_ORDER = [...GEMINI_4_MODELS, "pro", "flash", "flash-lite"] as const
 type GeminiFamily = (typeof GEMINI_FAMILY_ORDER)[number]
 
 function geminiFamily(quotaName: string): GeminiFamily | null {
   const lower = quotaName.toLowerCase()
+  const model = lower.split("/")[0]
+  const gemini4 = GEMINI_4_MODELS.find((id) => id === model)
+  if (gemini4) return gemini4
   if (lower.includes("flash-lite")) return "flash-lite"
   if (lower.includes("flash")) return "flash"
   if (lower.includes("pro")) return "pro"
@@ -92,6 +96,10 @@ function geminiFamily(quotaName: string): GeminiFamily | null {
 }
 
 const GEMINI_FAMILY_LABEL: Record<GeminiFamily, string> = {
+  "gemini-4-neon": "Gemini 4 Neon",
+  "gemini-4-carbon": "Gemini 4 Carbon",
+  "gemini-4-hydrogen": "Gemini 4 Hydrogen",
+  "gemini-4-argon": "Gemini 4 Argon",
   pro: "Pro",
   flash: "Flash",
   "flash-lite": "Flash-Lite",
@@ -99,8 +107,7 @@ const GEMINI_FAMILY_LABEL: Record<GeminiFamily, string> = {
 
 /**
  * Collapse granular Gemini (model_id/token_type) rows into one representative
- * row per family (pro / flash / flash-lite), picking the most-restrictive bucket
- * (highest used_percent). Returns rows in fixed order: Pro, Flash, Flash-Lite.
+ * row per model family, picking the most restrictive token bucket.
  */
 export function rollupGeminiQuotas(rows: QuotaRow[]): QuotaRow[] {
   const best: Partial<Record<GeminiFamily, QuotaRow>> = {}
@@ -113,8 +120,7 @@ export function rollupGeminiQuotas(rows: QuotaRow[]): QuotaRow[] {
     }
     const prev = best[family]
     const used = row.used_percent
-    if (used === null) continue
-    if (!prev || prev.used_percent === null || used > prev.used_percent) {
+    if (!prev || (used !== null && (prev.used_percent === null || used > prev.used_percent))) {
       best[family] = { ...row, quota_name: family }
     }
   }
