@@ -328,7 +328,7 @@ export function Settings(): React.JSX.Element {
                 <span style={{ fontSize: 12, color: "var(--ok)" }}>Saved!</span>
               )}
               <span className="dim" style={{ fontSize: 11, marginLeft: "auto" }}>
-                Key format: <code>provider_id:model_name</code>
+                Estimates use these rates for all dates. Defaults use standard, short-context pricing.
               </span>
             </div>
           </div>

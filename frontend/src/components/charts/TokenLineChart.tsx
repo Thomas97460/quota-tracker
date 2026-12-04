@@ -59,8 +59,8 @@ export function TokenLineChart({ data, className = "" }: TokenLineChartProps): R
           <Tooltip
             contentStyle={{ backgroundColor: "#1e293b", border: "1px solid #334155", borderRadius: 8, color: "#f1f5f9", fontSize: 12 }}
             labelStyle={{ color: "#94a3b8" }}
-            labelFormatter={(v: string) => formatTimeBucket(v)}
-            formatter={(value: number) => [formatLargeNumber(value), "Tokens"]}
+            labelFormatter={(label) => typeof label === "string" ? formatTimeBucket(label) : label}
+            formatter={(value) => typeof value !== "number" ? null : [formatLargeNumber(value), "Tokens"]}
           />
           <Area
             type="monotone"

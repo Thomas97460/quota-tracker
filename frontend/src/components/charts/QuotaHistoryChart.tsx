@@ -85,9 +85,9 @@ export function QuotaHistoryChart({
               fontSize: 16,
             }}
             labelStyle={{ color: "#767B8A", fontSize: 15 }}
-            labelFormatter={(v: string) => formatTimeBucket(v)}
-            formatter={(value: number, name: string) => [
-              `${value?.toFixed(1) ?? "n/a"}%`,
+            labelFormatter={(label) => typeof label === "string" ? formatTimeBucket(label) : label}
+            formatter={(value, name) => typeof value !== "number" ? null : [
+              `${value.toFixed(1)}%`,
               name,
             ]}
           />

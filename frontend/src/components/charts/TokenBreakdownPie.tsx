@@ -91,7 +91,7 @@ export function TokenBreakdownPie({
                   color: "#F4F5F8",
                   fontSize: 16,
                 }}
-                formatter={(value: number, name: string) => [
+                formatter={(value, name) => typeof value !== "number" ? null : [
                   `${formatLargeNumber(value)} (${((value / total) * 100).toFixed(0)}%)`,
                   name,
                 ]}
