@@ -86,7 +86,8 @@ def test_codex_passive_and_rate_limits(tmp_path: Path) -> None:
     assert r.token_usage[1]["model_name"] == "gpt-5"
     assert r.token_usage[1]["input_tokens"] == 2
     assert r.token_usage[1]["cached_tokens"] == 1
-    assert r.token_usage[1]["output_tokens"] == 2
+    # Codex counts its reasoning in its output: kept apart, the kinds add up to the total.
+    assert r.token_usage[1]["output_tokens"] == 1
     assert r.token_usage[1]["reasoning_tokens"] == 1
     assert r.token_usage[1]["total_tokens"] == 5
     assert len(r.quotas) == 0

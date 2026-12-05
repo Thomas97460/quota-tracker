@@ -18,6 +18,11 @@ class SessionRecord:
     created_at: str
     last_seen_at: str
     metadata: dict[str, Any]
+    # The conversation the session's tokens count toward, as its CLI names it
+    # (Claude Code's session ID, shared by its subagents; Codex's thread ID).
+    # None: the external session ID itself.
+    conversation_id: str | None = None
+    subagent: bool = False
 
 
 @dataclass(frozen=True)
@@ -38,6 +43,15 @@ class TokenUsageRecord:
     tool_tokens: int
     total_tokens: int
     raw_data: dict[str, Any]
+    # The detail of the counts above: the part of cached_tokens written to the
+    # cache, for 5 minutes or 1 hour (the rest was read from it);
+    # reasoning_output_tokens is the part of the output spent reasoning,
+    # whichever column the provider counts it in (None: reasoning + thoughts).
+    cache_write_5m_tokens: int = 0
+    cache_write_1h_tokens: int = 0
+    reasoning_output_tokens: int | None = None
+    web_search_requests: int = 0
+    speed: str = "standard"
 
 
 @dataclass(frozen=True)

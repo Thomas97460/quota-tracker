@@ -18,6 +18,8 @@ import os
 import sqlite3
 import subprocess
 import sys
+from collections.abc import Callable
+from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
 
@@ -31,11 +33,42 @@ ROOT = Path(__file__).resolve().parents[2]
 REFERENCE = ROOT / "tests" / "snapshots" / "v0.2.10"
 REFERENCE_DB = "/tmp/quota-tracker-reference/.local/share/quota-tracker/quota-tracker.sqlite3"
 
-# Route name -> JSON paths (dot-separated, "*" for every list item) whose values
-# v0.2.10 got wrong and the current code corrects. Everything else must be equal.
-CORRECTIONS: dict[str, set[str]] = {}
+# The answers v0.2.10 got wrong, by route: JSON paths ("/"-separated; "*" or a
+# glob matches keys or list items, "[key=value]" the list items whose key has
+# that value) of the values the current code corrects. Everything else must be
+# equal. Announced in the release notes:
+# - Claude's cache writes are priced as writes (1.25x or 2x the input price for
+#   5 minutes or 1 hour), no longer as reads (0.1x), and fast requests at the
+#   fast-mode price: Claude's costs change, never its token counts.
+# - Codex's repeated token_count events are no longer counted twice, and its
+#   output no longer includes its reasoning (shown apart, as before): every
+#   number of a bucket holding Codex rows may change.
+# - The Claude and Codex transcripts are read again once after the upgrade, so
+#   their high-water marks start over.
+_COSTS = "items/*/*_cost"
+_CODEX_SESSION = "73f9ceb1a2067bd5a4ab5d916d6bb616bf3c0612c64653b14e79fd128223a2ea"
+_RESCAN = {
+    "providers/[id=claude]/config/high_water_marks",
+    "providers/[id=codex]/config/high_water_marks",
+}
+CORRECTIONS: dict[str, set[str]] = {
+    "health": _RESCAN,
+    "providers": _RESCAN,
+    "token_usage_by_project": {"items/*/total_tokens", "total_tokens"},
+    "token_usage_claude_range": {_COSTS},
+    "token_usage_day": {_COSTS, "items/[bucket=2026-12-05]/*"},
+    "token_usage_hour_codex": {"items/*/*_tokens", _COSTS},
+    "token_usage_model": {_COSTS, "items/[bucket=gpt-6.2-astra]/*"},
+    "token_usage_provider": {_COSTS, "items/[bucket=codex]/*"},
+    "token_usage_session": {_COSTS, f"items/[bucket={_CODEX_SESSION}]/*"},
+}
 # Routes whose items v0.2.10 returns in no set order (no ORDER BY: SQLite's choice).
 UNORDERED = {"quotas_latest", "quotas_latest_claude"}
+# Fields added to existing answers: the optional prices, unset (their defaults
+# apply) in every model's pricing.
+ADDITIONS: dict[str, dict[str, set[str]]] = {
+    "config": {"config/pricing/*": {"cache_write_5m_1m", "cache_write_1h_1m", "fast_multiplier"}},
+}
 
 
 def _reference(kind: str) -> list[Path]:
@@ -56,17 +89,44 @@ def upgraded(tmp_path_factory: pytest.TempPathFactory) -> tuple[TestClient, str]
     return TestClient(create_app(db_path=db_path, config_path=config_path)), str(db_path)
 
 
-def _corrected(value: Any, path: list[str]) -> Any:
-    """Blank the value at ``path`` (and under every list item for ``*``)."""
+def _matches(segment: str, key: str, item: Any) -> bool:
+    """Whether a path segment selects this key (of a dict) or item (of a list)."""
+
+    if segment.startswith("[") and segment.endswith("]"):
+        field, _, wanted = segment[1:-1].partition("=")
+        return isinstance(item, dict) and str(item.get(field)) == wanted
+    return fnmatch(key, segment)
+
+
+def _at(value: Any, path: list[str], change: Callable[[Any], Any]) -> Any:
+    """Apply ``change`` to every value the path selects."""
 
     if not path:
-        return "<corrected>"
+        return change(value)
     head, rest = path[0], path[1:]
-    if head == "*":
-        return [_corrected(item, rest) for item in value]
-    if isinstance(value, dict) and head in value:
-        return {**value, head: _corrected(value[head], rest)}
+    if isinstance(value, list):
+        return [
+            _at(item, rest, change) if _matches(head, str(i), item) else item
+            for i, item in enumerate(value)
+        ]
+    if isinstance(value, dict):
+        return {
+            key: _at(item, rest, change) if _matches(head, key, item) else item
+            for key, item in value.items()
+        }
     return value
+
+
+def _without(added: set[str]) -> Callable[[Any], Any]:
+    """Drop the added keys of a dict, checking they are unset."""
+
+    def drop(value: Any) -> Any:
+        """The dict without the added keys."""
+
+        assert all(value.get(key) is None for key in added)
+        return {key: item for key, item in value.items() if key not in added}
+
+    return drop
 
 
 def _comparable(name: str, body: Any, *db_paths: str) -> Any:
@@ -79,7 +139,7 @@ def _comparable(name: str, body: Any, *db_paths: str) -> Any:
     if name in UNORDERED:
         value["items"] = sorted(value["items"], key=json.dumps)
     for dotted in CORRECTIONS.get(name, set()):
-        value = _corrected(value, dotted.split("."))
+        value = _at(value, dotted.split("/"), lambda _: "<corrected>")
     return value
 
 
@@ -92,7 +152,10 @@ def test_api_answers_as_v0_2_10(upgraded: tuple[TestClient, str], reference: Pat
     answer = client.get(expected["path"])
     assert answer.status_code == expected["status"]
     name = reference.stem
-    assert _comparable(name, answer.json(), db_path, str(DEFAULT_DB_PATH)) == _comparable(
+    body = answer.json()
+    for dotted, added in ADDITIONS.get(name, {}).items():
+        body = _at(body, dotted.split("/"), _without(added))
+    assert _comparable(name, body, db_path, str(DEFAULT_DB_PATH)) == _comparable(
         name, expected["body"], REFERENCE_DB
     )
 

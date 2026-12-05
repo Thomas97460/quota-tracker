@@ -6,7 +6,7 @@ import json
 import logging
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from datetime import UTC, datetime
 from typing import Any
 
@@ -31,9 +31,11 @@ from quota_tracker.providers import (
     CopilotProvider,
     GeminiProvider,
     Provider,
+    TokenDetail,
 )
 
 LOGGER = logging.getLogger(__name__)
+TOKEN_DETAIL_KEYS = tuple(field.name for field in fields(TokenDetail))
 PROVIDERS = ("gemini", "codex", "copilot", "claude", "antigravity")
 AUTO_PROBE_PROVIDERS = ("gemini", "codex", "copilot", "claude", "antigravity")
 
@@ -226,6 +228,7 @@ class DaemonService:
                                         tool_tokens=item["tool_tokens"],
                                         total_tokens=item["total_tokens"],
                                         raw_data=item["raw_metadata"],
+                                        **{key: item[key] for key in TOKEN_DETAIL_KEYS},
                                     ),
                                 )
                                 token_rows_inserted += 1

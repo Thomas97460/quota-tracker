@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from typing import Any, Protocol
 
@@ -18,6 +18,17 @@ class ProviderMetadata:
     default_home_path: str
     supports_active_probe: bool
     supports_passive_sync: bool
+
+
+@dataclass(frozen=True)
+class TokenDetail:
+    """What one event's counts are made of, beyond the common columns."""
+
+    cache_write_5m_tokens: int = 0
+    cache_write_1h_tokens: int = 0
+    reasoning_output_tokens: int = 0
+    web_search_requests: int = 0
+    speed: str = "standard"
 
 
 @dataclass(frozen=True)
@@ -66,6 +77,8 @@ def normalize_session(
     created_at: str | None,
     last_seen_at: str | None,
     metadata: dict[str, Any],
+    conversation_id: str | None = None,
+    subagent: bool = False,
 ) -> SessionRecord:
     """Normalize a session record to the common shape."""
 
@@ -78,6 +91,8 @@ def normalize_session(
         created_at=_iso(created_at),
         last_seen_at=_iso(last_seen_at),
         metadata=metadata,
+        conversation_id=conversation_id,
+        subagent=subagent,
     )
 
 
@@ -96,8 +111,13 @@ def normalize_token_usage(
     tool_tokens: int | None = None,
     total_tokens: int | None = None,
     source: str = "local_log",
+    detail: TokenDetail | None = None,
 ) -> dict[str, Any]:
-    """Normalize token usage fields and fill absent counts with zero."""
+    """Normalize token usage fields and fill absent counts with zero.
+
+    ``detail`` splits the counts further; without it, the whole cache was read
+    and the reasoning part of the output is the reasoning and thoughts columns.
+    """
 
     i = input_tokens or 0
     o = output_tokens or 0
@@ -121,6 +141,7 @@ def normalize_token_usage(
         "total_tokens": t,
         "raw_metadata": raw_metadata,
         "source": source,
+        **asdict(detail or TokenDetail(reasoning_output_tokens=r + th)),
     }
 
 

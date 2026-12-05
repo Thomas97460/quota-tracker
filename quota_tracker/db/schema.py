@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
+
+from quota_tracker.db.usage_migrations import PRECISE_USAGE_SQL, convert_codex_usage
 
 PROVIDERS = ("gemini", "codex", "copilot", "claude", "antigravity")
 DEFAULT_PROVIDER_HOMES = {
@@ -71,7 +73,7 @@ def apply_migrations(conn: sqlite3.Connection) -> list[str]:
         """
     )
 
-    migrations: list[tuple[str, str]] = [
+    migrations: list[tuple[str, str | Callable[[sqlite3.Connection], None]]] = [
         (
             "0001_initial",
             """
@@ -256,16 +258,21 @@ def apply_migrations(conn: sqlite3.Connection) -> list[str]:
             WHERE provider_id = 'claude';
             """,
         ),
+        ("0008_precise_token_usage", PRECISE_USAGE_SQL),
+        ("0009_exact_codex_usage", convert_codex_usage),
     ]
 
     newly_applied: list[str] = []
-    for migration_id, sql in migrations:
+    for migration_id, step in migrations:
         present = conn.execute(
             "SELECT 1 FROM schema_migrations WHERE id = ?", (migration_id,)
         ).fetchone()
         if present:
             continue
-        conn.executescript(sql)
+        if isinstance(step, str):
+            conn.executescript(step)
+        else:
+            step(conn)
         conn.execute(
             "INSERT INTO schema_migrations(id, applied_at) VALUES(?, ?)",
             (migration_id, utc_now_iso()),
@@ -278,35 +285,37 @@ def apply_migrations(conn: sqlite3.Connection) -> list[str]:
 
 
 def run_maintenance(conn: sqlite3.Connection) -> None:
-    """Run periodic database maintenance like history archival."""
+    """Run periodic database maintenance like history archival.
 
-    # Re-apply the archival logic periodically to move records older than 30 days.
+    Probe snapshots older than 30 days move to the archive, aggregated by hour.
+    Rollout snapshots (``source = 'rollout'``, read from Codex's own logs) only
+    serve recent history and are dropped at that age instead.
+    """
+
     sql = """
-        -- Move records older than 30 days to the archive table, aggregated by hour (3600s).
         INSERT INTO quota_history_archived (
-            id, provider_id, quota_name, timestamp, 
+            id, provider_id, quota_name, timestamp,
             used_percent, remaining_percent, window_minutes, point_count
         )
-        SELECT 
+        SELECT
             provider_id || ':' || quota_name || ':' || (unixepoch(timestamp) / 3600),
-            provider_id, 
+            provider_id,
             quota_name,
             datetime((unixepoch(timestamp) / 3600) * 3600, 'unixepoch'),
             AVG(used_percent),
             AVG(remaining_percent),
             MAX(window_minutes),
             COUNT(*)
-        FROM quota_history 
-        WHERE datetime(timestamp) < datetime('now', '-30 days')
+        FROM quota_history
+        WHERE datetime(timestamp) < datetime('now', '-30 days') AND source != 'rollout'
         GROUP BY provider_id, quota_name, (unixepoch(timestamp) / 3600)
         ON CONFLICT(id) DO UPDATE SET
             used_percent = (
-                quota_history_archived.used_percent * quota_history_archived.point_count + 
+                quota_history_archived.used_percent * quota_history_archived.point_count +
                 excluded.used_percent * excluded.point_count
             ) / (quota_history_archived.point_count + excluded.point_count),
             point_count = quota_history_archived.point_count + excluded.point_count;
 
-        -- Delete the original high-resolution records after archival.
         DELETE FROM quota_history WHERE datetime(timestamp) < datetime('now', '-30 days');
     """
     conn.executescript(sql)
