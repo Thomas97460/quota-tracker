@@ -34,6 +34,8 @@ REFERENCE_DB = "/tmp/quota-tracker-reference/.local/share/quota-tracker/quota-tr
 # Route name -> JSON paths (dot-separated, "*" for every list item) whose values
 # v0.2.10 got wrong and the current code corrects. Everything else must be equal.
 CORRECTIONS: dict[str, set[str]] = {}
+# Routes whose items v0.2.10 returns in no set order (no ORDER BY: SQLite's choice).
+UNORDERED = {"quotas_latest", "quotas_latest_claude"}
 
 
 def _reference(kind: str) -> list[Path]:
@@ -74,6 +76,8 @@ def _comparable(name: str, body: Any, *db_paths: str) -> Any:
     for db_path in db_paths:
         text = text.replace(json.dumps(db_path)[1:-1], "<db>")
     value = json.loads(text)
+    if name in UNORDERED:
+        value["items"] = sorted(value["items"], key=json.dumps)
     for dotted in CORRECTIONS.get(name, set()):
         value = _corrected(value, dotted.split("."))
     return value
