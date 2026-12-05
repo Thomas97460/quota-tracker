@@ -204,13 +204,14 @@ class DaemonService:
                         if full
                         else provider_impl.passive_scan_incremental(marks)
                     )
+                    by_session: dict[str, list[dict[str, Any]]] = {}
+                    for item in result.token_usage:
+                        by_session.setdefault(item["external_session_id"], []).append(item)
                     with write_transaction(conn):
                         for session in result.sessions:
                             session_id = upsert_session(conn, session)
                             sessions_upserted += 1
-                            for item in result.token_usage:
-                                if item["external_session_id"] != session.external_session_id:
-                                    continue
+                            for item in by_session.get(session.external_session_id, []):
                                 insert_token_usage(
                                     conn,
                                     TokenUsageRecord(

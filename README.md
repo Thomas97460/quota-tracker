@@ -72,6 +72,15 @@ in {
 
 Then apply with `sudo nixos-rebuild switch`. To upgrade, change the version tag and rebuild.
 
+## Usage API for integrations
+
+The dashboard reads its own routes. Tools that keep their own view of the usage (a server running coding agents, a cockpit) read the versioned API under `/api/v1`, whose schema is [`docs/api/openapi-v1.json`](docs/api/openapi-v1.json):
+
+- `GET /api/v1/usage`: tokens by kind (uncached input, cache read, cache written for 5 minutes or 1 hour, output and its reasoning part) and their cost at API prices, filtered by time, provider, conversation or label, grouped by day, hour, provider, model, conversation, subagent or label.
+- `PUT /api/v1/labels/{provider}/{conversation}`: labels on a conversation (a Claude Code session ID, a Codex thread ID), e.g. its project, to read the usage back by label.
+- `GET /api/v1/quotas`: each quota window's latest reading and history.
+- `GET /api/v1/status`: the version and when each provider was last read.
+
 ## Uninstall
 
 ```bash

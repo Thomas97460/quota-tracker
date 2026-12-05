@@ -35,7 +35,7 @@ from quota_tracker.api.v1_models import (
 from quota_tracker.config import AppConfig
 from quota_tracker.db import PROVIDERS, apply_migrations, connect_db, list_provider_rows
 
-_CACHE_WRITES = "t.cache_write_5m_tokens + t.cache_write_1h_tokens"
+_CACHE_WRITES = "(t.cache_write_5m_tokens + t.cache_write_1h_tokens)"
 _LABEL_JOIN = (
     "LEFT JOIN session_labels l ON l.provider_id = s.provider_id "
     "AND l.conversation_id = s.conversation_id AND l.key = ?"
