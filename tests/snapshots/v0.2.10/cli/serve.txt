@@ -1,0 +1,6 @@
+usage: quota-tracker serve [-h] [--host HOST] [--port PORT]
+
+options:
+  -h, --help   show this help message and exit
+  --host HOST  Host to bind to
+  --port PORT  Port to bind to

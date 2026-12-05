@@ -1,0 +1,51 @@
+{
+  "path": "/api/token-usage?group_by=model&provider_id=claude&start=2026-12-03T00:00:00Z&end=2026-12-05T23:59:59Z",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "bucket": "claude-haiku-5-5",
+        "input_tokens": 4,
+        "output_tokens": 1520,
+        "cached_tokens": 16559,
+        "reasoning_tokens": 0,
+        "thoughts_tokens": 0,
+        "tool_tokens": 0,
+        "total_tokens": 18083,
+        "estimated_cost": 0.00092599,
+        "input_cost": 4.0000000000000003e-07,
+        "output_cost": 0.0007599999999999999,
+        "cached_cost": 0.00016559000000000002
+      },
+      {
+        "bucket": "claude-opus-5-5",
+        "input_tokens": 44,
+        "output_tokens": 6836,
+        "cached_tokens": 1380334,
+        "reasoning_tokens": 0,
+        "thoughts_tokens": 0,
+        "tool_tokens": 0,
+        "total_tokens": 1387214,
+        "estimated_cost": 0.4129628,
+        "input_cost": 0.000176,
+        "output_cost": 0.13672,
+        "cached_cost": 0.2760668
+      },
+      {
+        "bucket": "claude-sonnet-5-5",
+        "input_tokens": 3,
+        "output_tokens": 420,
+        "cached_tokens": 12000,
+        "reasoning_tokens": 0,
+        "thoughts_tokens": 0,
+        "tool_tokens": 0,
+        "total_tokens": 12423,
+        "estimated_cost": 0.005406,
+        "input_cost": 6e-06,
+        "output_cost": 0.0042,
+        "cached_cost": 0.0012
+      }
+    ],
+    "group_by": "model"
+  }
+}

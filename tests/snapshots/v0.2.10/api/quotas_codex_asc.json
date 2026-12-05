@@ -1,0 +1,34 @@
+{
+  "path": "/api/quotas?provider_id=codex&order=asc",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "provider_id": "codex",
+        "quota_name": "primary",
+        "source": "active_probe",
+        "timestamp": "2026-12-05T09:40:00+00:00",
+        "used_percent": 42.0,
+        "remaining_percent": 58.0,
+        "window_minutes": 10080,
+        "resets_at": "2026-12-09T13:27:53+00:00",
+        "raw_data": {
+          "reference": true
+        }
+      },
+      {
+        "provider_id": "codex",
+        "quota_name": "primary",
+        "source": "active_probe",
+        "timestamp": "2026-12-05T13:50:00+00:00",
+        "used_percent": 51.0,
+        "remaining_percent": 49.0,
+        "window_minutes": 10080,
+        "resets_at": "2026-12-09T13:27:53+00:00",
+        "raw_data": {
+          "reference": true
+        }
+      }
+    ]
+  }
+}

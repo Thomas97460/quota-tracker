@@ -1,0 +1,7 @@
+usage: quota-tracker install [-h] [--interactive] [--enable-service] [--exec-path EXEC_PATH]
+
+options:
+  -h, --help            show this help message and exit
+  --interactive
+  --enable-service
+  --exec-path EXEC_PATH

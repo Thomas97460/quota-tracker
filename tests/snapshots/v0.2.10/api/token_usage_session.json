@@ -1,0 +1,107 @@
+{
+  "path": "/api/token-usage?group_by=session",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "bucket": "05e27548ebd3c6fca88838115974ac34d4f129133eb10bf93085387e800b03be",
+        "input_tokens": 14,
+        "output_tokens": 1244,
+        "cached_tokens": 403242,
+        "reasoning_tokens": 0,
+        "thoughts_tokens": 0,
+        "tool_tokens": 0,
+        "total_tokens": 404500,
+        "estimated_cost": 0.10558440000000001,
+        "input_cost": 5.6e-05,
+        "output_cost": 0.02488,
+        "cached_cost": 0.08064840000000001
+      },
+      {
+        "bucket": "13c4c91575f7b1f025b8da3cf6e9aa5d9ec54da63adc46c7c4a2a36e2907ad18",
+        "input_tokens": 4,
+        "output_tokens": 793,
+        "cached_tokens": 35777,
+        "reasoning_tokens": 0,
+        "thoughts_tokens": 0,
+        "tool_tokens": 0,
+        "total_tokens": 36574,
+        "estimated_cost": 0.0230314,
+        "input_cost": 1.6e-05,
+        "output_cost": 0.01586,
+        "cached_cost": 0.007155400000000001
+      },
+      {
+        "bucket": "48ae733b5b0db85a655f1ffb8d6fcef9aa1f69ed3f36eab925bbe7c3f67eb289",
+        "input_tokens": 7084,
+        "output_tokens": 10,
+        "cached_tokens": 13440,
+        "reasoning_tokens": 0,
+        "thoughts_tokens": 0,
+        "tool_tokens": 0,
+        "total_tokens": 20534,
+        "estimated_cost": 0.015612,
+        "input_cost": 0.014168,
+        "output_cost": 0.0001,
+        "cached_cost": 0.001344
+      },
+      {
+        "bucket": "564b01af188f484b94abdedc79f32956cde7285f2cc4b1fab6719b8916d6ed35",
+        "input_tokens": 24,
+        "output_tokens": 3987,
+        "cached_tokens": 928515,
+        "reasoning_tokens": 0,
+        "thoughts_tokens": 0,
+        "tool_tokens": 0,
+        "total_tokens": 932526,
+        "estimated_cost": 0.265539,
+        "input_cost": 9.6e-05,
+        "output_cost": 0.07974,
+        "cached_cost": 0.185703
+      },
+      {
+        "bucket": "73f9ceb1a2067bd5a4ab5d916d6bb616bf3c0612c64653b14e79fd128223a2ea",
+        "input_tokens": 87401,
+        "output_tokens": 6333,
+        "cached_tokens": 1615872,
+        "reasoning_tokens": 673,
+        "thoughts_tokens": 0,
+        "tool_tokens": 0,
+        "total_tokens": 1745663,
+        "estimated_cost": 1.5988768,
+        "input_cost": 0.6992079999999999,
+        "output_cost": 0.25332,
+        "cached_cost": 0.6463488000000001
+      },
+      {
+        "bucket": "819efcdcc6a6c378a84545efda9c208bae4703b5abcb605bd6cd335ff6af1f95",
+        "input_tokens": 5,
+        "output_tokens": 1232,
+        "cached_tokens": 24800,
+        "reasoning_tokens": 0,
+        "thoughts_tokens": 0,
+        "tool_tokens": 0,
+        "total_tokens": 26037,
+        "estimated_cost": 0.024214,
+        "input_cost": 1.4e-05,
+        "output_cost": 0.02044,
+        "cached_cost": 0.0037600000000000003
+      },
+      {
+        "bucket": "b8ea2d614dad28063781cdbd398b22372f8b01f04976920cec9a5c2cf2363307",
+        "input_tokens": 4,
+        "output_tokens": 1520,
+        "cached_tokens": 16559,
+        "reasoning_tokens": 0,
+        "thoughts_tokens": 0,
+        "tool_tokens": 0,
+        "total_tokens": 18083,
+        "estimated_cost": 0.00092599,
+        "input_cost": 4.0000000000000003e-07,
+        "output_cost": 0.0007599999999999999,
+        "cached_cost": 0.00016559000000000002
+      }
+    ],
+    "group_by": "session"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "path": "/api/token-usage/by-project?provider_id=claude",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "project_path": "/home/dev/src/acme-api",
+        "project_name": "acme-api",
+        "total_tokens": 987183,
+        "session_count": 3
+      },
+      {
+        "project_path": "/home/dev/src/billing",
+        "project_name": "billing",
+        "total_tokens": 430537,
+        "session_count": 2
+      }
+    ],
+    "total": 2,
+    "total_tokens": 1417720
+  }
+}

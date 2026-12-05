@@ -1,0 +1,86 @@
+{
+  "path": "/api/quotas?downsample=4&order=asc",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "provider_id": "claude",
+        "quota_name": "5h",
+        "source": "active_probe",
+        "timestamp": "2026-12-03 07:42:30",
+        "used_percent": 26.5,
+        "remaining_percent": 73.5,
+        "window_minutes": 300,
+        "resets_at": "2026-12-03T12:00:00+00:00",
+        "raw_data": null
+      },
+      {
+        "provider_id": "claude",
+        "quota_name": "weekly",
+        "source": "active_probe",
+        "timestamp": "2026-12-03 07:42:30",
+        "used_percent": 30.0,
+        "remaining_percent": 70.0,
+        "window_minutes": 10080,
+        "resets_at": "2026-12-08T05:00:00+00:00",
+        "raw_data": null
+      },
+      {
+        "provider_id": "claude",
+        "quota_name": "5h",
+        "source": "active_probe",
+        "timestamp": "2026-12-03 21:10:00",
+        "used_percent": 7.0,
+        "remaining_percent": 93.0,
+        "window_minutes": 300,
+        "resets_at": "2026-12-04T13:00:00+00:00",
+        "raw_data": null
+      },
+      {
+        "provider_id": "claude",
+        "quota_name": "weekly",
+        "source": "active_probe",
+        "timestamp": "2026-12-03 21:10:00",
+        "used_percent": 38.0,
+        "remaining_percent": 62.0,
+        "window_minutes": 10080,
+        "resets_at": "2026-12-08T05:00:00+00:00",
+        "raw_data": null
+      },
+      {
+        "provider_id": "claude",
+        "quota_name": "weekly",
+        "source": "active_probe",
+        "timestamp": "2026-12-05 00:05:00",
+        "used_percent": 45.0,
+        "remaining_percent": 55.0,
+        "window_minutes": 10080,
+        "resets_at": "2026-12-08T05:00:00+00:00",
+        "raw_data": null
+      },
+      {
+        "provider_id": "codex",
+        "quota_name": "primary",
+        "source": "active_probe",
+        "timestamp": "2026-12-05 00:05:00",
+        "used_percent": 42.0,
+        "remaining_percent": 58.0,
+        "window_minutes": 10080,
+        "resets_at": "2026-12-09T13:27:53+00:00",
+        "raw_data": null
+      },
+      {
+        "provider_id": "codex",
+        "quota_name": "primary",
+        "source": "active_probe",
+        "timestamp": "2026-12-05 13:32:30",
+        "used_percent": 51.0,
+        "remaining_percent": 49.0,
+        "window_minutes": 10080,
+        "resets_at": "2026-12-09T13:27:53+00:00",
+        "raw_data": null
+      }
+    ],
+    "downsampled": true
+  }
+}

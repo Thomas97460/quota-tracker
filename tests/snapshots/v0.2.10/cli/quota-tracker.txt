@@ -1,0 +1,9 @@
+usage: quota-tracker [-h] [--version]
+                     {show-default-config,config-path,migrate,config,scan,probe,daemon,serve,install,install-user-service,install-script} ...
+
+positional arguments:
+  {show-default-config,config-path,migrate,config,scan,probe,daemon,serve,install,install-user-service,install-script}
+
+options:
+  -h, --help            show this help message and exit
+  --version             show program's version number and exit

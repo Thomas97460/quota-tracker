@@ -1,0 +1,30 @@
+{
+  "path": "/api/sessions?provider_id=codex",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": "73f9ceb1a2067bd5a4ab5d916d6bb616bf3c0612c64653b14e79fd128223a2ea",
+        "provider_id": "codex",
+        "external_session_id": "rollout-2026-12-05T10-41-20-01a24594-5a83-70a2-b24c-c9310401b65e",
+        "model_name": "gpt-6.2-astra",
+        "project_path": "/home/dev/src/acme-api",
+        "project_name": "acme-api",
+        "created_at": "2026-12-05T14:04:58.445Z",
+        "last_seen_at": "2026-12-05T14:04:58.445Z",
+        "metadata": "{\"cli_version\":null,\"source_file\":\"/tmp/quota-tracker-reference/.codex/sessions/2026/12/05/rollout-2026-12-05T10-41-20-01a24594-5a83-70a2-b24c-c9310401b65e.jsonl\"}"
+      },
+      {
+        "id": "48ae733b5b0db85a655f1ffb8d6fcef9aa1f69ed3f36eab925bbe7c3f67eb289",
+        "provider_id": "codex",
+        "external_session_id": "rollout-2026-12-02T18-52-05-01a237e2-9486-7df0-8853-3d2235dcc3e1",
+        "model_name": "gpt-6.2-sol",
+        "project_path": "/home/dev/src/acme-api",
+        "project_name": "acme-api",
+        "created_at": "2026-12-02T17:52:08.389Z",
+        "last_seen_at": "2026-12-02T17:52:08.389Z",
+        "metadata": "{\"cli_version\":null,\"source_file\":\"/tmp/quota-tracker-reference/.codex/sessions/2026/12/02/rollout-2026-12-02T18-52-05-01a237e2-9486-7df0-8853-3d2235dcc3e1.jsonl\"}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+usage: quota-tracker install-script [-h]
+
+options:
+  -h, --help  show this help message and exit

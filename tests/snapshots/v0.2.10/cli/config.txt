@@ -1,0 +1,7 @@
+usage: quota-tracker config [-h] {show,set} ...
+
+positional arguments:
+  {show,set}
+
+options:
+  -h, --help  show this help message and exit

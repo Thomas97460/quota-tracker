@@ -1,0 +1,949 @@
+{
+  "path": "/api/config",
+  "status": 200,
+  "body": {
+    "config": {
+      "daemon": {
+        "sync_interval_minutes": 5,
+        "active_probe_interval_minutes": 5,
+        "passive_sync_interval_minutes": 15,
+        "web_host": "127.0.0.1",
+        "web_port": 8787,
+        "database_path": "/tmp/quota-tracker-reference/.local/share/quota-tracker/quota-tracker.sqlite3",
+        "log_level": "INFO"
+      },
+      "gemini": {
+        "enabled": true,
+        "home_path": "~/.gemini",
+        "active_probe_enabled": true,
+        "passive_sync_enabled": true,
+        "safe_options": {}
+      },
+      "codex": {
+        "enabled": true,
+        "home_path": "~/.codex",
+        "active_probe_enabled": true,
+        "passive_sync_enabled": true,
+        "safe_options": {}
+      },
+      "copilot": {
+        "enabled": true,
+        "home_path": "~/.copilot",
+        "active_probe_enabled": true,
+        "passive_sync_enabled": true,
+        "safe_options": {}
+      },
+      "claude": {
+        "enabled": true,
+        "home_path": "~/.claude",
+        "active_probe_enabled": true,
+        "passive_sync_enabled": true,
+        "safe_options": {}
+      },
+      "antigravity": {
+        "enabled": true,
+        "home_path": "~/.gemini/antigravity-cli",
+        "active_probe_enabled": true,
+        "passive_sync_enabled": true,
+        "safe_options": {}
+      },
+      "pricing": {
+        "codex:gpt-6.2-astra": {
+          "input_1m": 8.0,
+          "output_1m": 40.0,
+          "cached_1m": 0.4
+        },
+        "codex:gpt-6.2-sol": {
+          "input_1m": 2.0,
+          "output_1m": 10.0,
+          "cached_1m": 0.1
+        },
+        "codex:gpt-6.1-terra": {
+          "input_1m": 1.0,
+          "output_1m": 5.0,
+          "cached_1m": 0.05
+        },
+        "codex:gpt-6.1-sol": {
+          "input_1m": 2.0,
+          "output_1m": 10.0,
+          "cached_1m": 0.1
+        },
+        "codex:gpt-6-astra": {
+          "input_1m": 10.0,
+          "output_1m": 50.0,
+          "cached_1m": 1.0
+        },
+        "codex:gpt-6-sol": {
+          "input_1m": 2.0,
+          "output_1m": 10.0,
+          "cached_1m": 0.2
+        },
+        "codex:gpt-6-luna": {
+          "input_1m": 0.1,
+          "output_1m": 0.5,
+          "cached_1m": 0.01
+        },
+        "codex:gpt-reserve": {
+          "input_1m": 0.1,
+          "output_1m": 0.5,
+          "cached_1m": 0.01
+        },
+        "codex:gpt-5.6": {
+          "input_1m": 5.0,
+          "output_1m": 30.0,
+          "cached_1m": 0.5
+        },
+        "codex:gpt-5.6-sol": {
+          "input_1m": 5.0,
+          "output_1m": 30.0,
+          "cached_1m": 0.5
+        },
+        "codex:gpt-5.6-terra": {
+          "input_1m": 2.0,
+          "output_1m": 12.0,
+          "cached_1m": 0.2
+        },
+        "codex:gpt-5.6-luna": {
+          "input_1m": 0.2,
+          "output_1m": 1.2,
+          "cached_1m": 0.02
+        },
+        "codex:gpt-6.2-astra-law": {
+          "input_1m": 8.0,
+          "output_1m": 40.0,
+          "cached_1m": 0.4
+        },
+        "codex:gpt-6-astra-law": {
+          "input_1m": 10.0,
+          "output_1m": 50.0,
+          "cached_1m": 1.0
+        },
+        "codex:gpt-6-rosalind": {
+          "input_1m": 10.0,
+          "output_1m": 50.0,
+          "cached_1m": 1.0
+        },
+        "codex:gpt-rosalind-research": {
+          "input_1m": 5.0,
+          "output_1m": 25.0,
+          "cached_1m": 0.5
+        },
+        "codex:gpt-rosalind-discovery": {
+          "input_1m": 5.0,
+          "output_1m": 25.0,
+          "cached_1m": 0.5
+        },
+        "codex:gpt-6-cyber": {
+          "input_1m": 20.0,
+          "output_1m": 100.0,
+          "cached_1m": 2.0
+        },
+        "codex:gpt-5.6-cyber": {
+          "input_1m": 12.5,
+          "output_1m": 75.0,
+          "cached_1m": 1.25
+        },
+        "codex:gpt-5.5-cyber-preview": {
+          "input_1m": 12.5,
+          "output_1m": 75.0,
+          "cached_1m": 1.25
+        },
+        "codex:gpt-daybreak-red-latest": {
+          "input_1m": 12.5,
+          "output_1m": 75.0,
+          "cached_1m": 1.25
+        },
+        "codex:gpt-daybreak-blue-latest": {
+          "input_1m": 5.0,
+          "output_1m": 30.0,
+          "cached_1m": 0.5
+        },
+        "codex:gpt-5.3-chat-latest": {
+          "input_1m": 1.75,
+          "output_1m": 14.0,
+          "cached_1m": 0.175
+        },
+        "codex:daybreak-blue": {
+          "input_1m": 5.0,
+          "output_1m": 30.0,
+          "cached_1m": 0.5
+        },
+        "codex:daybreak-red": {
+          "input_1m": 12.5,
+          "output_1m": 75.0,
+          "cached_1m": 1.25
+        },
+        "codex:gpt-5.5-rosalind": {
+          "input_1m": 5.0,
+          "output_1m": 25.0,
+          "cached_1m": 0.5
+        },
+        "codex:gpt-5.5": {
+          "input_1m": 5.0,
+          "output_1m": 30.0,
+          "cached_1m": 0.5
+        },
+        "codex:gpt-5.5-pro": {
+          "input_1m": 30.0,
+          "output_1m": 180.0,
+          "cached_1m": 0.0
+        },
+        "codex:gpt-5.4": {
+          "input_1m": 2.5,
+          "output_1m": 15.0,
+          "cached_1m": 0.25
+        },
+        "codex:gpt-5.4-mini": {
+          "input_1m": 0.75,
+          "output_1m": 4.5,
+          "cached_1m": 0.075
+        },
+        "codex:gpt-5.4-nano": {
+          "input_1m": 0.2,
+          "output_1m": 1.25,
+          "cached_1m": 0.02
+        },
+        "codex:gpt-5.4-pro": {
+          "input_1m": 30.0,
+          "output_1m": 180.0,
+          "cached_1m": 0.0
+        },
+        "codex:gpt-5.3-codex": {
+          "input_1m": 1.75,
+          "output_1m": 14.0,
+          "cached_1m": 0.175
+        },
+        "codex:gpt-5.3-instant": {
+          "input_1m": 1.75,
+          "output_1m": 14.0,
+          "cached_1m": 0.175
+        },
+        "codex:gpt-5.2-codex": {
+          "input_1m": 1.75,
+          "output_1m": 14.0,
+          "cached_1m": 0.175
+        },
+        "codex:gpt-5.2": {
+          "input_1m": 1.75,
+          "output_1m": 14.0,
+          "cached_1m": 0.175
+        },
+        "codex:gpt-5.1-codex": {
+          "input_1m": 1.25,
+          "output_1m": 10.0,
+          "cached_1m": 0.125
+        },
+        "codex:gpt-5.1-codex-max": {
+          "input_1m": 1.25,
+          "output_1m": 10.0,
+          "cached_1m": 0.125
+        },
+        "codex:gpt-5.1-codex-mini": {
+          "input_1m": 0.25,
+          "output_1m": 2.0,
+          "cached_1m": 0.025
+        },
+        "codex:gpt-5.1": {
+          "input_1m": 1.25,
+          "output_1m": 10.0,
+          "cached_1m": 0.125
+        },
+        "codex:gpt-5-codex": {
+          "input_1m": 1.25,
+          "output_1m": 10.0,
+          "cached_1m": 0.125
+        },
+        "codex:gpt-5": {
+          "input_1m": 1.25,
+          "output_1m": 10.0,
+          "cached_1m": 0.125
+        },
+        "claude:claude-fable-5.2": {
+          "input_1m": 8.0,
+          "output_1m": 40.0,
+          "cached_1m": 0.2
+        },
+        "claude:claude-fable-5-2": {
+          "input_1m": 8.0,
+          "output_1m": 40.0,
+          "cached_1m": 0.2
+        },
+        "claude:claude-mythos-5.2": {
+          "input_1m": 8.0,
+          "output_1m": 40.0,
+          "cached_1m": 0.2
+        },
+        "claude:claude-mythos-5-2": {
+          "input_1m": 8.0,
+          "output_1m": 40.0,
+          "cached_1m": 0.2
+        },
+        "claude:claude-mythos-5.1": {
+          "input_1m": 10.0,
+          "output_1m": 50.0,
+          "cached_1m": 0.25
+        },
+        "claude:claude-mythos-5-1": {
+          "input_1m": 10.0,
+          "output_1m": 50.0,
+          "cached_1m": 0.25
+        },
+        "claude:claude-fable-5.1": {
+          "input_1m": 10.0,
+          "output_1m": 50.0,
+          "cached_1m": 0.25
+        },
+        "claude:claude-fable-5-1": {
+          "input_1m": 10.0,
+          "output_1m": 50.0,
+          "cached_1m": 0.25
+        },
+        "claude:claude-fable-5": {
+          "input_1m": 10.0,
+          "output_1m": 50.0,
+          "cached_1m": 1.0
+        },
+        "claude:claude-mythos-5": {
+          "input_1m": 10.0,
+          "output_1m": 50.0,
+          "cached_1m": 1.0
+        },
+        "claude:claude-opus-5.5": {
+          "input_1m": 4.0,
+          "output_1m": 20.0,
+          "cached_1m": 0.2
+        },
+        "claude:claude-opus-5-5": {
+          "input_1m": 4.0,
+          "output_1m": 20.0,
+          "cached_1m": 0.2
+        },
+        "claude:claude-opus-5": {
+          "input_1m": 5.0,
+          "output_1m": 25.0,
+          "cached_1m": 0.5
+        },
+        "claude:claude-opus-4-8": {
+          "input_1m": 5.0,
+          "output_1m": 25.0,
+          "cached_1m": 0.5
+        },
+        "claude:claude-opus-4-7": {
+          "input_1m": 5.0,
+          "output_1m": 25.0,
+          "cached_1m": 0.5
+        },
+        "claude:claude-opus-4-6": {
+          "input_1m": 5.0,
+          "output_1m": 25.0,
+          "cached_1m": 0.5
+        },
+        "claude:claude-opus-4-5": {
+          "input_1m": 5.0,
+          "output_1m": 25.0,
+          "cached_1m": 0.5
+        },
+        "claude:claude-opus-4-1": {
+          "input_1m": 15.0,
+          "output_1m": 75.0,
+          "cached_1m": 1.5
+        },
+        "claude:claude-sonnet-5.5": {
+          "input_1m": 2.0,
+          "output_1m": 10.0,
+          "cached_1m": 0.1
+        },
+        "claude:claude-sonnet-5-5": {
+          "input_1m": 2.0,
+          "output_1m": 10.0,
+          "cached_1m": 0.1
+        },
+        "claude:claude-sonnet-5": {
+          "input_1m": 2.0,
+          "output_1m": 10.0,
+          "cached_1m": 0.2
+        },
+        "claude:claude-sonnet-4-6": {
+          "input_1m": 3.0,
+          "output_1m": 15.0,
+          "cached_1m": 0.3
+        },
+        "claude:claude-sonnet-4-5": {
+          "input_1m": 3.0,
+          "output_1m": 15.0,
+          "cached_1m": 0.3
+        },
+        "claude:claude-sonnet-4": {
+          "input_1m": 3.0,
+          "output_1m": 15.0,
+          "cached_1m": 0.3
+        },
+        "claude:claude-haiku-5.5": {
+          "input_1m": 0.1,
+          "output_1m": 0.5,
+          "cached_1m": 0.01
+        },
+        "claude:claude-haiku-5-5": {
+          "input_1m": 0.1,
+          "output_1m": 0.5,
+          "cached_1m": 0.01
+        },
+        "claude:claude-haiku-4-5": {
+          "input_1m": 1.0,
+          "output_1m": 5.0,
+          "cached_1m": 0.1
+        },
+        "claude:claude-haiku-3.5": {
+          "input_1m": 0.8,
+          "output_1m": 4.0,
+          "cached_1m": 0.08
+        },
+        "claude:claude-haiku-3": {
+          "input_1m": 0.25,
+          "output_1m": 1.25,
+          "cached_1m": 0.03
+        },
+        "gemini:gemini-4-carbon": {
+          "input_1m": 4.0,
+          "output_1m": 20.0,
+          "cached_1m": 0.2
+        },
+        "gemini:gemini-4-argon": {
+          "input_1m": 4.0,
+          "output_1m": 20.0,
+          "cached_1m": 0.2
+        },
+        "gemini:gemini-4-neon": {
+          "input_1m": 3.0,
+          "output_1m": 15.0,
+          "cached_1m": 0.15
+        },
+        "gemini:gemini-4-hydrogen": {
+          "input_1m": 1.5,
+          "output_1m": 7.5,
+          "cached_1m": 0.075
+        },
+        "gemini:gemini-3.8-flash": {
+          "input_1m": 0.75,
+          "output_1m": 3.75,
+          "cached_1m": 0.075
+        },
+        "gemini:gemini-3.1-pro-preview": {
+          "input_1m": 2.0,
+          "output_1m": 12.0,
+          "cached_1m": 0.2
+        },
+        "gemini:gemini-3-pro-preview": {
+          "input_1m": 2.0,
+          "output_1m": 12.0,
+          "cached_1m": 0.2
+        },
+        "gemini:gemini-3-flash-preview": {
+          "input_1m": 0.5,
+          "output_1m": 3.0,
+          "cached_1m": 0.05
+        },
+        "gemini:gemini-3.1-flash-lite-preview": {
+          "input_1m": 0.25,
+          "output_1m": 1.5,
+          "cached_1m": 0.025
+        },
+        "gemini:gemini-3.7-flash": {
+          "input_1m": 0.75,
+          "output_1m": 3.75,
+          "cached_1m": 0.075
+        },
+        "gemini:gemini-3.6-flash": {
+          "input_1m": 0.75,
+          "output_1m": 3.75,
+          "cached_1m": 0.075
+        },
+        "gemini:gemini-3.5-flash": {
+          "input_1m": 1.5,
+          "output_1m": 9.0,
+          "cached_1m": 0.15
+        },
+        "gemini:gemini-3.5-flash-lite": {
+          "input_1m": 0.3,
+          "output_1m": 2.5,
+          "cached_1m": 0.03
+        },
+        "gemini:gemini-3.1-flash-lite": {
+          "input_1m": 0.25,
+          "output_1m": 1.5,
+          "cached_1m": 0.025
+        },
+        "gemini:gemini-2.5-pro": {
+          "input_1m": 1.25,
+          "output_1m": 10.0,
+          "cached_1m": 0.125
+        },
+        "gemini:gemini-2.5-flash": {
+          "input_1m": 0.3,
+          "output_1m": 2.5,
+          "cached_1m": 0.03
+        },
+        "gemini:gemini-2.5-flash-lite": {
+          "input_1m": 0.1,
+          "output_1m": 0.4,
+          "cached_1m": 0.01
+        },
+        "antigravity:gemini-4-carbon": {
+          "input_1m": 4.0,
+          "output_1m": 20.0,
+          "cached_1m": 0.2
+        },
+        "antigravity:gemini-4-argon": {
+          "input_1m": 4.0,
+          "output_1m": 20.0,
+          "cached_1m": 0.2
+        },
+        "antigravity:gemini-4-neon": {
+          "input_1m": 3.0,
+          "output_1m": 15.0,
+          "cached_1m": 0.15
+        },
+        "antigravity:gemini-4-hydrogen": {
+          "input_1m": 1.5,
+          "output_1m": 7.5,
+          "cached_1m": 0.075
+        },
+        "antigravity:gemini-3.8-flash": {
+          "input_1m": 0.75,
+          "output_1m": 3.75,
+          "cached_1m": 0.075
+        },
+        "antigravity:gemini-3.1-pro-preview": {
+          "input_1m": 2.0,
+          "output_1m": 12.0,
+          "cached_1m": 0.2
+        },
+        "antigravity:gemini-3.1-pro": {
+          "input_1m": 2.0,
+          "output_1m": 12.0,
+          "cached_1m": 0.2
+        },
+        "antigravity:gemini-3-pro-preview": {
+          "input_1m": 2.0,
+          "output_1m": 12.0,
+          "cached_1m": 0.2
+        },
+        "antigravity:gemini-3-flash-preview": {
+          "input_1m": 0.5,
+          "output_1m": 3.0,
+          "cached_1m": 0.05
+        },
+        "antigravity:gemini-3.7-flash": {
+          "input_1m": 0.75,
+          "output_1m": 3.75,
+          "cached_1m": 0.075
+        },
+        "antigravity:gemini-3.6-flash": {
+          "input_1m": 0.75,
+          "output_1m": 3.75,
+          "cached_1m": 0.075
+        },
+        "antigravity:gemini-3.5-flash": {
+          "input_1m": 1.5,
+          "output_1m": 9.0,
+          "cached_1m": 0.15
+        },
+        "antigravity:gemini-3.5-flash-lite": {
+          "input_1m": 0.3,
+          "output_1m": 2.5,
+          "cached_1m": 0.03
+        },
+        "antigravity:gemini-3.1-flash-lite": {
+          "input_1m": 0.25,
+          "output_1m": 1.5,
+          "cached_1m": 0.025
+        },
+        "antigravity:gemini-3.1-flash-lite-preview": {
+          "input_1m": 0.25,
+          "output_1m": 1.5,
+          "cached_1m": 0.025
+        },
+        "antigravity:gemini-2.5-pro": {
+          "input_1m": 1.25,
+          "output_1m": 10.0,
+          "cached_1m": 0.125
+        },
+        "antigravity:gemini-2.5-flash": {
+          "input_1m": 0.3,
+          "output_1m": 2.5,
+          "cached_1m": 0.03
+        },
+        "antigravity:gemini-2.5-flash-lite": {
+          "input_1m": 0.1,
+          "output_1m": 0.4,
+          "cached_1m": 0.01
+        },
+        "antigravity:claude-fable-5.2": {
+          "input_1m": 8.0,
+          "output_1m": 40.0,
+          "cached_1m": 0.2
+        },
+        "antigravity:claude-mythos-5.2": {
+          "input_1m": 8.0,
+          "output_1m": 40.0,
+          "cached_1m": 0.2
+        },
+        "antigravity:claude-mythos-5.1": {
+          "input_1m": 10.0,
+          "output_1m": 50.0,
+          "cached_1m": 0.25
+        },
+        "antigravity:claude-fable-5.1": {
+          "input_1m": 10.0,
+          "output_1m": 50.0,
+          "cached_1m": 0.25
+        },
+        "antigravity:claude-fable-5": {
+          "input_1m": 10.0,
+          "output_1m": 50.0,
+          "cached_1m": 1.0
+        },
+        "antigravity:claude-mythos-5": {
+          "input_1m": 10.0,
+          "output_1m": 50.0,
+          "cached_1m": 1.0
+        },
+        "antigravity:claude-opus-5.5": {
+          "input_1m": 4.0,
+          "output_1m": 20.0,
+          "cached_1m": 0.2
+        },
+        "antigravity:claude-opus-5": {
+          "input_1m": 5.0,
+          "output_1m": 25.0,
+          "cached_1m": 0.5
+        },
+        "antigravity:claude-opus-4.6": {
+          "input_1m": 5.0,
+          "output_1m": 25.0,
+          "cached_1m": 0.5
+        },
+        "antigravity:claude-opus-4.7": {
+          "input_1m": 5.0,
+          "output_1m": 25.0,
+          "cached_1m": 0.5
+        },
+        "antigravity:claude-opus-4.8": {
+          "input_1m": 5.0,
+          "output_1m": 25.0,
+          "cached_1m": 0.5
+        },
+        "antigravity:claude-sonnet-4": {
+          "input_1m": 3.0,
+          "output_1m": 15.0,
+          "cached_1m": 0.3
+        },
+        "antigravity:claude-sonnet-5.5": {
+          "input_1m": 2.0,
+          "output_1m": 10.0,
+          "cached_1m": 0.1
+        },
+        "antigravity:claude-sonnet-5": {
+          "input_1m": 2.0,
+          "output_1m": 10.0,
+          "cached_1m": 0.2
+        },
+        "antigravity:gpt-oss": {
+          "input_1m": 2.0,
+          "output_1m": 8.0,
+          "cached_1m": 0.2
+        },
+        "copilot:gpt-6.2-astra": {
+          "input_1m": 8.0,
+          "output_1m": 40.0,
+          "cached_1m": 0.4
+        },
+        "copilot:gpt-6.2-sol": {
+          "input_1m": 2.0,
+          "output_1m": 10.0,
+          "cached_1m": 0.1
+        },
+        "copilot:gpt-6.1-terra": {
+          "input_1m": 1.0,
+          "output_1m": 5.0,
+          "cached_1m": 0.05
+        },
+        "copilot:gpt-6.1-sol": {
+          "input_1m": 2.0,
+          "output_1m": 10.0,
+          "cached_1m": 0.1
+        },
+        "copilot:gpt-6-astra": {
+          "input_1m": 10.0,
+          "output_1m": 50.0,
+          "cached_1m": 1.0
+        },
+        "copilot:gpt-6-sol": {
+          "input_1m": 2.0,
+          "output_1m": 10.0,
+          "cached_1m": 0.2
+        },
+        "copilot:gpt-6-luna": {
+          "input_1m": 0.1,
+          "output_1m": 0.5,
+          "cached_1m": 0.01
+        },
+        "copilot:gpt-4.1": {
+          "input_1m": 2.0,
+          "output_1m": 8.0,
+          "cached_1m": 0.5
+        },
+        "copilot:gpt-5-mini": {
+          "input_1m": 0.25,
+          "output_1m": 2.0,
+          "cached_1m": 0.025
+        },
+        "copilot:gpt-5.2": {
+          "input_1m": 1.75,
+          "output_1m": 14.0,
+          "cached_1m": 0.175
+        },
+        "copilot:gpt-5.2-codex": {
+          "input_1m": 1.75,
+          "output_1m": 14.0,
+          "cached_1m": 0.175
+        },
+        "copilot:gpt-5.3-codex": {
+          "input_1m": 1.75,
+          "output_1m": 14.0,
+          "cached_1m": 0.175
+        },
+        "copilot:gpt-5.4": {
+          "input_1m": 2.5,
+          "output_1m": 15.0,
+          "cached_1m": 0.25
+        },
+        "copilot:gpt-5.4-mini": {
+          "input_1m": 0.75,
+          "output_1m": 4.5,
+          "cached_1m": 0.075
+        },
+        "copilot:gpt-5.4-nano": {
+          "input_1m": 0.2,
+          "output_1m": 1.25,
+          "cached_1m": 0.02
+        },
+        "copilot:gpt-5.5": {
+          "input_1m": 5.0,
+          "output_1m": 30.0,
+          "cached_1m": 0.5
+        },
+        "copilot:gpt-5.6-luna": {
+          "input_1m": 0.2,
+          "output_1m": 1.2,
+          "cached_1m": 0.02
+        },
+        "copilot:gpt-5.6-sol": {
+          "input_1m": 4.0,
+          "output_1m": 20.0,
+          "cached_1m": 0.4
+        },
+        "copilot:gpt-5.6-terra": {
+          "input_1m": 2.0,
+          "output_1m": 12.0,
+          "cached_1m": 0.2
+        },
+        "copilot:claude-haiku-5.5": {
+          "input_1m": 0.1,
+          "output_1m": 0.5,
+          "cached_1m": 0.01
+        },
+        "copilot:claude-haiku-4-5": {
+          "input_1m": 1.0,
+          "output_1m": 5.0,
+          "cached_1m": 0.1
+        },
+        "copilot:claude-sonnet-4": {
+          "input_1m": 3.0,
+          "output_1m": 15.0,
+          "cached_1m": 0.3
+        },
+        "copilot:claude-sonnet-4-5": {
+          "input_1m": 3.0,
+          "output_1m": 15.0,
+          "cached_1m": 0.3
+        },
+        "copilot:claude-sonnet-4-6": {
+          "input_1m": 3.0,
+          "output_1m": 15.0,
+          "cached_1m": 0.3
+        },
+        "copilot:claude-sonnet-5.5": {
+          "input_1m": 2.0,
+          "output_1m": 10.0,
+          "cached_1m": 0.1
+        },
+        "copilot:claude-sonnet-5": {
+          "input_1m": 2.0,
+          "output_1m": 10.0,
+          "cached_1m": 0.2
+        },
+        "copilot:claude-fable-5.2": {
+          "input_1m": 8.0,
+          "output_1m": 40.0,
+          "cached_1m": 0.2
+        },
+        "copilot:claude-fable-5.1": {
+          "input_1m": 10.0,
+          "output_1m": 50.0,
+          "cached_1m": 0.25
+        },
+        "copilot:claude-fable-5": {
+          "input_1m": 10.0,
+          "output_1m": 50.0,
+          "cached_1m": 1.0
+        },
+        "copilot:claude-mythos-5": {
+          "input_1m": 10.0,
+          "output_1m": 50.0,
+          "cached_1m": 1.0
+        },
+        "copilot:claude-opus-5.5": {
+          "input_1m": 4.0,
+          "output_1m": 20.0,
+          "cached_1m": 0.2
+        },
+        "copilot:claude-opus-4-8": {
+          "input_1m": 5.0,
+          "output_1m": 25.0,
+          "cached_1m": 0.5
+        },
+        "copilot:claude-opus-4-5": {
+          "input_1m": 5.0,
+          "output_1m": 25.0,
+          "cached_1m": 0.5
+        },
+        "copilot:claude-opus-4-6": {
+          "input_1m": 5.0,
+          "output_1m": 25.0,
+          "cached_1m": 0.5
+        },
+        "copilot:claude-opus-4-7": {
+          "input_1m": 5.0,
+          "output_1m": 25.0,
+          "cached_1m": 0.5
+        },
+        "copilot:claude-opus-4-8-fast": {
+          "input_1m": 10.0,
+          "output_1m": 50.0,
+          "cached_1m": 1.0
+        },
+        "copilot:claude-opus-5": {
+          "input_1m": 5.0,
+          "output_1m": 25.0,
+          "cached_1m": 0.5
+        },
+        "copilot:gemini-2.5-pro": {
+          "input_1m": 1.25,
+          "output_1m": 10.0,
+          "cached_1m": 0.125
+        },
+        "copilot:gemini-3-flash": {
+          "input_1m": 0.5,
+          "output_1m": 3.0,
+          "cached_1m": 0.05
+        },
+        "copilot:gemini-3.1-pro": {
+          "input_1m": 2.0,
+          "output_1m": 12.0,
+          "cached_1m": 0.2
+        },
+        "copilot:gemini-3.5-flash": {
+          "input_1m": 1.5,
+          "output_1m": 9.0,
+          "cached_1m": 0.15
+        },
+        "copilot:gemini-3.6-flash": {
+          "input_1m": 0.75,
+          "output_1m": 3.75,
+          "cached_1m": 0.075
+        },
+        "copilot:gemini-3.7-flash": {
+          "input_1m": 0.75,
+          "output_1m": 3.75,
+          "cached_1m": 0.075
+        },
+        "copilot:gemini-4-carbon": {
+          "input_1m": 4.0,
+          "output_1m": 20.0,
+          "cached_1m": 0.2
+        },
+        "copilot:gemini-4-argon": {
+          "input_1m": 4.0,
+          "output_1m": 20.0,
+          "cached_1m": 0.2
+        },
+        "copilot:gemini-4-neon": {
+          "input_1m": 3.0,
+          "output_1m": 15.0,
+          "cached_1m": 0.15
+        },
+        "copilot:gemini-4-hydrogen": {
+          "input_1m": 1.5,
+          "output_1m": 7.5,
+          "cached_1m": 0.075
+        },
+        "copilot:gemini-3.8-flash": {
+          "input_1m": 0.75,
+          "output_1m": 3.75,
+          "cached_1m": 0.075
+        },
+        "copilot:raptor-mini": {
+          "input_1m": 0.25,
+          "output_1m": 2.0,
+          "cached_1m": 0.025
+        },
+        "copilot:mai-code-1-flash": {
+          "input_1m": 0.75,
+          "output_1m": 4.5,
+          "cached_1m": 0.075
+        },
+        "copilot:mai-code-2": {
+          "input_1m": 0.5,
+          "output_1m": 2.5,
+          "cached_1m": 0.025
+        },
+        "copilot:mai-code-2-flash": {
+          "input_1m": 0.05,
+          "output_1m": 0.25,
+          "cached_1m": 0.005
+        },
+        "copilot:mai-code-1.1-flash": {
+          "input_1m": 0.2,
+          "output_1m": 1.2,
+          "cached_1m": 0.02
+        },
+        "copilot:grok-4.5": {
+          "input_1m": 2.0,
+          "output_1m": 6.0,
+          "cached_1m": 0.5
+        },
+        "copilot:grok-4.6": {
+          "input_1m": 2.0,
+          "output_1m": 6.0,
+          "cached_1m": 0.5
+        },
+        "copilot:grok-4.7": {
+          "input_1m": 2.0,
+          "output_1m": 6.0,
+          "cached_1m": 0.5
+        },
+        "copilot:kimi-k2.7-code": {
+          "input_1m": 0.95,
+          "output_1m": 4.0,
+          "cached_1m": 0.19
+        },
+        "copilot:kimi-k3": {
+          "input_1m": 3.0,
+          "output_1m": 15.0,
+          "cached_1m": 0.3
+        }
+      }
+    }
+  }
+}

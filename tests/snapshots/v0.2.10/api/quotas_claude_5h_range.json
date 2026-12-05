@@ -1,0 +1,47 @@
+{
+  "path": "/api/quotas?provider_id=claude&quota_name=5h&start=2026-12-03T00:00:00Z&end=2026-12-05T23:59:59Z",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "provider_id": "claude",
+        "quota_name": "5h",
+        "source": "active_probe",
+        "timestamp": "2026-12-04T09:00:00+00:00",
+        "used_percent": 7.0,
+        "remaining_percent": 93.0,
+        "window_minutes": 300,
+        "resets_at": "2026-12-04T13:00:00+00:00",
+        "raw_data": {
+          "reference": true
+        }
+      },
+      {
+        "provider_id": "claude",
+        "quota_name": "5h",
+        "source": "active_probe",
+        "timestamp": "2026-12-03T10:00:00+00:00",
+        "used_percent": 41.0,
+        "remaining_percent": 59.0,
+        "window_minutes": 300,
+        "resets_at": "2026-12-03T12:00:00+00:00",
+        "raw_data": {
+          "reference": true
+        }
+      },
+      {
+        "provider_id": "claude",
+        "quota_name": "5h",
+        "source": "active_probe",
+        "timestamp": "2026-12-03T08:00:00+00:00",
+        "used_percent": 12.0,
+        "remaining_percent": 88.0,
+        "window_minutes": 300,
+        "resets_at": "2026-12-03T12:00:00+00:00",
+        "raw_data": {
+          "reference": true
+        }
+      }
+    ]
+  }
+}

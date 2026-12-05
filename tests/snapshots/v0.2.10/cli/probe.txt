@@ -1,0 +1,7 @@
+usage: quota-tracker probe [-h] [--provider {all,gemini,codex,copilot,claude,antigravity}]
+                           [--dry-run]
+
+options:
+  -h, --help            show this help message and exit
+  --provider {all,gemini,codex,copilot,claude,antigravity}
+  --dry-run
