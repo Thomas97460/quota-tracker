@@ -168,7 +168,7 @@ def test_cli_help_as_v0_2_10(reference: Path, tmp_path: Path) -> None:
     env = {
         **os.environ,
         "HOME": str(tmp_path),
-        "PYTHONPATH": str(ROOT),
+        "PYTHONPATH": os.pathsep.join(filter(None, [str(ROOT), os.environ.get("PYTHONPATH")])),
         "COLUMNS": "100",
         "NO_COLOR": "1",
     }
