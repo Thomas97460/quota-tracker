@@ -14,6 +14,7 @@ import httpx
 from fastapi import FastAPI, HTTPException
 
 from quota_tracker import __version__
+from quota_tracker.api.costs import row_cost
 from quota_tracker.api.schemas import (
     ConfigPatchRequest,
     ProviderActionRequest,
@@ -29,6 +30,12 @@ from quota_tracker.db import (
     update_provider_row,
 )
 
+# The columns /api/sessions has always answered with (later columns are not part of it).
+SESSION_COLUMNS = (
+    "id, provider_id, external_session_id, model_name, project_path, project_name, "
+    "created_at, last_seen_at, metadata"
+)
+
 _GROUP_BY_EXPR: dict[str, str] = {
     "provider": "provider_id",
     "model": "model_name",
@@ -39,55 +46,13 @@ _GROUP_BY_EXPR: dict[str, str] = {
 
 
 def _build_cost_exprs(pricing: dict[str, ModelPricing]) -> dict[str, str]:
-    """Build SQL expressions for total, input, output, and cached costs."""
-
-    cases_total = []
-    cases_input = []
-    cases_output = []
-    cases_cached = []
-    configured_keys = {key.lower() for key in pricing}
-    for key, p in pricing.items():
-        if ":" not in key:
-            continue
-        pid, model = key.split(":", 1)
-        m_esc = model.replace("'", "''").lower()
-        p_esc = pid.replace("'", "''").lower()
-        names = [f"'{m_esc}'"]
-        # Antigravity CLI can record the thinking level in the model ID.
-        if p_esc == "antigravity" and m_esc in {
-            "gemini-4-neon",
-            "gemini-4-carbon",
-            "gemini-4-hydrogen",
-            "gemini-4-argon",
-        }:
-            names.extend(
-                f"'{m_esc}-{effort}'"
-                for effort in ("low", "medium", "high", "xhigh")
-                if f"{p_esc}:{m_esc}-{effort}" not in configured_keys
-            )
-        cond = (
-            f"WHEN LOWER(provider_id) = '{p_esc}' "
-            f"AND LOWER(model_name) IN ({', '.join(names)}) THEN "
-        )
-        cases_total.append(
-            f"{cond} (input_tokens * {p.input_1m} + "
-            f"cached_tokens * {p.cached_1m} + "
-            f"output_tokens * {p.output_1m}) / 1000000.0"
-        )
-        cases_input.append(f"{cond} (input_tokens * {p.input_1m}) / 1000000.0")
-        cases_output.append(f"{cond} (output_tokens * {p.output_1m}) / 1000000.0")
-        cases_cached.append(f"{cond} (cached_tokens * {p.cached_1m}) / 1000000.0")
-
-    def make_case(cases: list[str], alias: str) -> str:
-        if not cases:
-            return f"0.0 as {alias}"
-        return "SUM(CASE " + " ".join(cases) + f" ELSE 0.0 END) as {alias}"
+    """Build SQL sums for total, input, output, and cached costs."""
 
     return {
-        "estimated_cost": make_case(cases_total, "estimated_cost"),
-        "input_cost": make_case(cases_input, "input_cost"),
-        "output_cost": make_case(cases_output, "output_cost"),
-        "cached_cost": make_case(cases_cached, "cached_cost"),
+        "estimated_cost": f"SUM({row_cost(pricing)}) as estimated_cost",
+        "input_cost": f"SUM({row_cost(pricing, 'input')}) as input_cost",
+        "output_cost": f"SUM({row_cost(pricing, 'output')}) as output_cost",
+        "cached_cost": f"SUM({row_cost(pricing, 'cached')}) as cached_cost",
     }
 
 
@@ -224,9 +189,10 @@ def register_routes(
                 SELECT provider_id, quota_name, source, timestamp, 
                        used_percent, remaining_percent, window_minutes, resets_at, raw_data
                 FROM quota_history
-                WHERE (provider_id, quota_name, timestamp) IN (
+                WHERE source != 'rollout' AND (provider_id, quota_name, timestamp) IN (
                     SELECT provider_id, quota_name, MAX(timestamp)
                     FROM quota_history
+                    WHERE source != 'rollout'
                     GROUP BY provider_id, quota_name
                 )
             """
@@ -270,8 +236,9 @@ def register_routes(
             combined_base = """
                 SELECT 
                     provider_id, quota_name, source, timestamp, 
-                    used_percent, remaining_percent, window_minutes, resets_at, raw_data 
+                    used_percent, remaining_percent, window_minutes, resets_at, raw_data
                 FROM quota_history
+                WHERE source != 'rollout'
                 UNION ALL
                 SELECT 
                     provider_id, quota_name, 'archive' as source, timestamp,
@@ -455,7 +422,7 @@ def register_routes(
         conn = connect_db(str(db_path))
         try:
             apply_migrations(conn)
-            query = "SELECT * FROM sessions WHERE 1=1"
+            query = f"SELECT {SESSION_COLUMNS} FROM sessions WHERE 1=1"
             params: list[Any] = []
             if provider_id:
                 query += " AND provider_id = ?"

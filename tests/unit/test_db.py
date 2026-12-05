@@ -57,7 +57,7 @@ def test_migrations_idempotent_and_default_providers(tmp_path: Path) -> None:
         ]
         apply_migrations(conn)
         after = conn.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0]
-        assert before == after == 8
+        assert before == after == 10
     finally:
         conn.close()
 

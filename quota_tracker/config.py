@@ -26,11 +26,56 @@ class ProviderConfig(BaseModel):
 
 
 class ModelPricing(BaseModel):
-    """Token pricing per 1M tokens in USD."""
+    """Token pricing per 1M tokens in USD.
+
+    ``cached_1m`` prices cache reads. The optional prices default by provider
+    (``resolved``): cache writes at 1.25x (5 minutes) and 2x (1 hour) the input
+    price for Anthropic models, the input price elsewhere; fast mode at 6x for
+    Anthropic models, 1x elsewhere.
+    """
 
     input_1m: float = 0.0
     output_1m: float = 0.0
     cached_1m: float = 0.0
+    cache_write_5m_1m: float | None = None
+    cache_write_1h_1m: float | None = None
+    fast_multiplier: float | None = None
+
+    def resolved(self, provider_id: str) -> ResolvedPricing:
+        """Return every price, the optional ones defaulted for this provider."""
+
+        anthropic = provider_id == "claude"
+        return ResolvedPricing(
+            input_1m=self.input_1m,
+            output_1m=self.output_1m,
+            cache_read_1m=self.cached_1m,
+            cache_write_5m_1m=(
+                self.cache_write_5m_1m
+                if self.cache_write_5m_1m is not None
+                else self.input_1m * (1.25 if anthropic else 1.0)
+            ),
+            cache_write_1h_1m=(
+                self.cache_write_1h_1m
+                if self.cache_write_1h_1m is not None
+                else self.input_1m * (2.0 if anthropic else 1.0)
+            ),
+            fast_multiplier=(
+                self.fast_multiplier
+                if self.fast_multiplier is not None
+                else (6.0 if anthropic else 1.0)
+            ),
+        )
+
+
+class ResolvedPricing(BaseModel):
+    """Every price of one model, per 1M tokens in USD, nothing left to default."""
+
+    input_1m: float
+    output_1m: float
+    cache_read_1m: float
+    cache_write_5m_1m: float
+    cache_write_1h_1m: float
+    fast_multiplier: float
 
 
 def get_default_pricing() -> dict[str, ModelPricing]:

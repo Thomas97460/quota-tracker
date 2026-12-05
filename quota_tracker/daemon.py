@@ -6,7 +6,7 @@ import json
 import logging
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from datetime import UTC, datetime
 from typing import Any
 
@@ -31,9 +31,11 @@ from quota_tracker.providers import (
     CopilotProvider,
     GeminiProvider,
     Provider,
+    TokenDetail,
 )
 
 LOGGER = logging.getLogger(__name__)
+TOKEN_DETAIL_KEYS = tuple(field.name for field in fields(TokenDetail))
 PROVIDERS = ("gemini", "codex", "copilot", "claude", "antigravity")
 AUTO_PROBE_PROVIDERS = ("gemini", "codex", "copilot", "claude", "antigravity")
 
@@ -202,13 +204,14 @@ class DaemonService:
                         if full
                         else provider_impl.passive_scan_incremental(marks)
                     )
+                    by_session: dict[str, list[dict[str, Any]]] = {}
+                    for item in result.token_usage:
+                        by_session.setdefault(item["external_session_id"], []).append(item)
                     with write_transaction(conn):
                         for session in result.sessions:
                             session_id = upsert_session(conn, session)
                             sessions_upserted += 1
-                            for item in result.token_usage:
-                                if item["external_session_id"] != session.external_session_id:
-                                    continue
+                            for item in by_session.get(session.external_session_id, []):
                                 insert_token_usage(
                                     conn,
                                     TokenUsageRecord(
@@ -226,6 +229,7 @@ class DaemonService:
                                         tool_tokens=item["tool_tokens"],
                                         total_tokens=item["total_tokens"],
                                         raw_data=item["raw_metadata"],
+                                        **{key: item[key] for key in TOKEN_DETAIL_KEYS},
                                     ),
                                 )
                                 token_rows_inserted += 1

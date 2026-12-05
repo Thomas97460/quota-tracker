@@ -26,14 +26,16 @@ def upsert_session(conn: sqlite3.Connection, record: SessionRecord) -> str:
         """
         INSERT INTO sessions(
           id, provider_id, external_session_id, model_name, project_path, project_name,
-          created_at, last_seen_at, metadata
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+          created_at, last_seen_at, metadata, conversation_id, subagent
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET
           model_name=excluded.model_name,
           project_path=excluded.project_path,
           project_name=excluded.project_name,
           last_seen_at=excluded.last_seen_at,
-          metadata=excluded.metadata
+          metadata=excluded.metadata,
+          conversation_id=excluded.conversation_id,
+          subagent=excluded.subagent
         """,
         (
             session_id,
@@ -45,25 +47,76 @@ def upsert_session(conn: sqlite3.Connection, record: SessionRecord) -> str:
             record.created_at,
             record.last_seen_at,
             metadata_json,
+            record.conversation_id or record.external_session_id,
+            1 if record.subagent else 0,
         ),
     )
     return session_id
 
 
+# Event IDs a provider makes unique across all its sessions (Anthropic message
+# IDs, OpenAI response IDs): one event is counted once, whichever transcript
+# repeats it (a resumed or forked conversation copies its history).
+_GLOBAL_EVENT_PREFIXES = {"claude": "msg_", "codex": "resp_"}
+
+_TOKEN_UPDATE = ", ".join(
+    f"{column}=excluded.{column}"
+    for column in (
+        "timestamp",
+        "model_name",
+        "input_tokens",
+        "output_tokens",
+        "cached_tokens",
+        "reasoning_tokens",
+        "thoughts_tokens",
+        "tool_tokens",
+        "total_tokens",
+        "raw_data",
+        "cache_write_5m_tokens",
+        "cache_write_1h_tokens",
+        "reasoning_output_tokens",
+        "web_search_requests",
+        "speed",
+    )
+)
+
+
+def _counted_elsewhere(conn: sqlite3.Connection, record: TokenUsageRecord) -> bool:
+    """Whether a globally unique event is already counted under another session."""
+
+    prefix = _GLOBAL_EVENT_PREFIXES.get(record.provider_id)
+    if prefix is None or not record.external_event_id.startswith(prefix):
+        return False
+    row = conn.execute(
+        "SELECT 1 FROM token_usage_history "
+        "WHERE provider_id = ? AND external_event_id = ? AND session_id != ? LIMIT 1",
+        (record.provider_id, record.external_event_id, record.session_id),
+    ).fetchone()
+    return row is not None
+
+
 def insert_token_usage(conn: sqlite3.Connection, record: TokenUsageRecord) -> None:
-    """Insert token usage row idempotently using unique provider/session/event key."""
+    """Insert or refresh one token usage event, keyed by provider/session/event.
+
+    A later scan of the same event wins: a message read while it was still
+    being written gets its final counts.
+    """
 
     ensure_provider(record.provider_id)
+    if _counted_elsewhere(conn, record):
+        return
     key = f"{record.provider_id}:{record.session_id}:{record.external_event_id}"
     row_id = sha256(key.encode()).hexdigest()
     conn.execute(
-        """
+        f"""
         INSERT INTO token_usage_history(
           id, provider_id, session_id, external_event_id, timestamp, model_name, source,
           input_tokens, output_tokens, cached_tokens, reasoning_tokens, thoughts_tokens,
-          tool_tokens, total_tokens, raw_data, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(provider_id, session_id, external_event_id) DO NOTHING
+          tool_tokens, total_tokens, raw_data, created_at, cache_write_5m_tokens,
+          cache_write_1h_tokens, reasoning_output_tokens,
+          web_search_requests, speed
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(provider_id, session_id, external_event_id) DO UPDATE SET {_TOKEN_UPDATE}
         """,
         (
             row_id,
@@ -82,6 +135,15 @@ def insert_token_usage(conn: sqlite3.Connection, record: TokenUsageRecord) -> No
             record.total_tokens,
             validate_json_text(record.raw_data),
             utc_now_iso(),
+            record.cache_write_5m_tokens,
+            record.cache_write_1h_tokens,
+            (
+                record.reasoning_tokens + record.thoughts_tokens
+                if record.reasoning_output_tokens is None
+                else record.reasoning_output_tokens
+            ),
+            record.web_search_requests,
+            record.speed,
         ),
     )
 

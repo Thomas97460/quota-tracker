@@ -10,6 +10,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from quota_tracker.api.routes import register_routes
+from quota_tracker.api.v1 import register_v1
 from quota_tracker.config import load_config
 from quota_tracker.daemon import DaemonService
 from quota_tracker.paths import DEFAULT_DB_PATH
@@ -90,6 +91,7 @@ def create_app(
         config_path_str=config_path_str,
         service=service,
     )
+    register_v1(app, db_path=db_path, config=config, scheduler=service is not None)
     _mount_frontend(app)
     return app
 

@@ -1,4 +1,10 @@
-"""Claude.ai provider — active quota probe via the usage API."""
+"""Claude provider: Claude Code transcripts, and quotas from the usage API.
+
+Quotas come from claude.ai with the session cookie of
+``~/.claude/quota_tracker_creds.json`` when one is configured, otherwise from
+Claude Code's own login (``~/.claude/.credentials.json``), which needs no
+configuration.
+"""
 
 from __future__ import annotations
 
@@ -13,6 +19,7 @@ from quota_tracker.db import QuotaRecord
 from quota_tracker.providers.base import (
     PassiveSyncResult,
     ProviderMetadata,
+    TokenDetail,
     normalize_quota,
     normalize_session,
     normalize_token_usage,
@@ -28,6 +35,8 @@ _CLAUDE_USER_AGENT = (
     "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 )
 _CREDENTIALS_FILE = "quota_tracker_creds.json"
+_OAUTH_CREDENTIALS_FILE = ".credentials.json"
+_OAUTH_USAGE_URL = "https://api.anthropic.com/api/oauth/usage"
 
 _BUCKET_DISPLAY: dict[str, str] = {
     "five_hour": "5h",
@@ -78,6 +87,9 @@ def _safe_usage_metadata(usage: dict[str, Any]) -> dict[str, Any]:
     for key in ("reasoning_tokens", "thoughts_tokens"):
         if key in usage:
             metadata[key] = _as_int(usage.get(key))
+    details = usage.get("output_tokens_details")
+    if isinstance(details, dict) and "thinking_tokens" in details:
+        metadata["thinking_tokens"] = _as_int(details.get("thinking_tokens"))
 
     service_tier = usage.get("service_tier")
     if isinstance(service_tier, str):
@@ -96,6 +108,33 @@ def _safe_usage_metadata(usage: dict[str, Any]) -> dict[str, Any]:
             key: _as_int(value) for key, value in cache_creation.items() if isinstance(key, str)
         }
     return metadata
+
+
+def _token_detail(usage: dict[str, Any]) -> TokenDetail:
+    """Return the 5-minute and 1-hour cache writes of one message, and its thinking.
+
+    Without the per-TTL split (older Claude Code), a cache write is a 5-minute one,
+    the API's default.
+    """
+
+    cache_creation = usage.get("cache_creation")
+    if isinstance(cache_creation, dict):
+        write_5m = _as_int(cache_creation.get("ephemeral_5m_input_tokens"))
+        write_1h = _as_int(cache_creation.get("ephemeral_1h_input_tokens"))
+    else:
+        write_5m = _as_int(usage.get("cache_creation_input_tokens"))
+        write_1h = 0
+    details = usage.get("output_tokens_details")
+    thinking = details.get("thinking_tokens") if isinstance(details, dict) else 0
+    server_tools = usage.get("server_tool_use")
+    searches = server_tools.get("web_search_requests") if isinstance(server_tools, dict) else 0
+    return TokenDetail(
+        cache_write_5m_tokens=write_5m,
+        cache_write_1h_tokens=write_1h,
+        reasoning_output_tokens=_as_int(thinking),
+        web_search_requests=_as_int(searches),
+        speed="fast" if usage.get("speed") == "fast" else "standard",
+    )
 
 
 def _load_credentials_from_file(home: Path) -> dict[str, Any] | None:
@@ -138,6 +177,35 @@ def _load_org_id_from_file(home: Path) -> str | None:
 def _load_session_key(home: Path) -> str | None:
     """Return a session key from quota_tracker_creds.json."""
     return _load_session_key_from_file(home)
+
+
+def _load_oauth_token(home: Path) -> str | None:
+    """Return Claude Code's own claude.ai access token, when it keeps it in a file."""
+
+    path = home / _OAUTH_CREDENTIALS_FILE
+    if not path.is_file():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8", errors="replace"))
+    except json.JSONDecodeError:
+        return None
+    login = data.get("claudeAiOauth") if isinstance(data, dict) else None
+    token = login.get("accessToken") if isinstance(login, dict) else None
+    return token.strip() if isinstance(token, str) and token.strip() else None
+
+
+def _fetch_oauth_usage(token: str) -> dict[str, Any]:
+    """Fetch the usage payload with Claude Code's login (same shape as claude.ai's)."""
+
+    return get_json(
+        _OAUTH_USAGE_URL,
+        headers={
+            "Accept": "application/json",
+            "Authorization": f"Bearer {token}",
+            "anthropic-beta": "oauth-2025-04-20",
+            "User-Agent": "quota-tracker",
+        },
+    )
 
 
 def _fetch_org_id(session_key: str) -> str:
@@ -275,6 +343,7 @@ class ClaudeAiProvider:
             project_slug = path.parent.parent.parent.name if is_subagent else path.parent.name
             project_path = _project_path_from_slug(project_slug)
             project_name = Path(project_path).name if project_path else project_slug
+            conversation_id = path.parent.parent.name if is_subagent else path.stem
             model_name = "unknown"
             created_at = None
             last_seen_at = None
@@ -302,6 +371,7 @@ class ClaudeAiProvider:
                     mark["last_event_ts"] = timestamp
                 session_id = event.get("sessionId")
                 if isinstance(session_id, str) and session_id.strip():
+                    conversation_id = session_id.strip()
                     if is_subagent:
                         external_session_id = f"{session_id.strip()}/{path.stem}"
                     else:
@@ -361,6 +431,7 @@ class ClaudeAiProvider:
                     thoughts_tokens=thoughts_tokens,
                     total_tokens=total_tokens,
                     source="local_log",
+                    detail=_token_detail(usage),
                 )
 
             sessions.append(
@@ -377,6 +448,8 @@ class ClaudeAiProvider:
                         "cli_version": cli_version,
                         "git_branch": git_branch,
                     },
+                    conversation_id=conversation_id,
+                    subagent=is_subagent,
                 )
             )
             token_usage.extend(usage_by_event.values())
@@ -391,11 +464,14 @@ class ClaudeAiProvider:
         return self._scan(high_water_marks)
 
     def active_probe(self) -> list[QuotaRecord]:
-        """Fetch usage quotas from the claude.ai organization usage API."""
+        """Fetch usage quotas: claude.ai with the configured cookie, else Claude Code's login."""
         session_key = _load_session_key(self.home)
         if not session_key:
-            LOGGER.warning("No Claude session key found in %s", self.home)
-            return []
+            token = _load_oauth_token(self.home)
+            if token is None:
+                LOGGER.warning("No Claude session key or Claude Code login in %s", self.home)
+                return []
+            return _parse_usage_response(_fetch_oauth_usage(token), datetime.now(UTC).isoformat())
         org_id = _load_org_id_from_file(self.home) or _ORG_ID_CACHE.get(session_key)
         org_loaded_without_fetch = org_id is not None
         if not org_id:
