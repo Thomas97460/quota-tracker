@@ -1,0 +1,5 @@
+usage: quota-tracker install-user-service [-h] [--exec-path EXEC_PATH]
+
+options:
+  -h, --help            show this help message and exit
+  --exec-path EXEC_PATH

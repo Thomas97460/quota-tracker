@@ -1,0 +1,65 @@
+{
+  "path": "/api/token-usage?group_by=day",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "bucket": "2026-12-02",
+        "input_tokens": 7084,
+        "output_tokens": 10,
+        "cached_tokens": 13440,
+        "reasoning_tokens": 0,
+        "thoughts_tokens": 0,
+        "tool_tokens": 0,
+        "total_tokens": 20534,
+        "estimated_cost": 0.015612,
+        "input_cost": 0.014168,
+        "output_cost": 0.0001,
+        "cached_cost": 0.001344
+      },
+      {
+        "bucket": "2026-12-03",
+        "input_tokens": 5,
+        "output_tokens": 1232,
+        "cached_tokens": 24800,
+        "reasoning_tokens": 0,
+        "thoughts_tokens": 0,
+        "tool_tokens": 0,
+        "total_tokens": 26037,
+        "estimated_cost": 0.024214,
+        "input_cost": 1.4e-05,
+        "output_cost": 0.02044,
+        "cached_cost": 0.0037600000000000003
+      },
+      {
+        "bucket": "2026-12-04",
+        "input_tokens": 32,
+        "output_tokens": 6300,
+        "cached_tokens": 980851,
+        "reasoning_tokens": 0,
+        "thoughts_tokens": 0,
+        "tool_tokens": 0,
+        "total_tokens": 987183,
+        "estimated_cost": 0.28949639,
+        "input_cost": 0.0001124,
+        "output_cost": 0.09636,
+        "cached_cost": 0.19302399
+      },
+      {
+        "bucket": "2026-12-05",
+        "input_tokens": 87415,
+        "output_tokens": 7577,
+        "cached_tokens": 2019114,
+        "reasoning_tokens": 673,
+        "thoughts_tokens": 0,
+        "tool_tokens": 0,
+        "total_tokens": 2150163,
+        "estimated_cost": 1.7044612000000001,
+        "input_cost": 0.699264,
+        "output_cost": 0.2782,
+        "cached_cost": 0.7269972000000001
+      }
+    ],
+    "group_by": "day"
+  }
+}

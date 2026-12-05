@@ -1,0 +1,65 @@
+{
+  "path": "/api/token-usage?group_by=hour&provider_id=codex",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "bucket": "2026-12-02T17",
+        "input_tokens": 7084,
+        "output_tokens": 10,
+        "cached_tokens": 13440,
+        "reasoning_tokens": 0,
+        "thoughts_tokens": 0,
+        "tool_tokens": 0,
+        "total_tokens": 20534,
+        "estimated_cost": 0.015612,
+        "input_cost": 0.014168,
+        "output_cost": 0.0001,
+        "cached_cost": 0.001344
+      },
+      {
+        "bucket": "2026-12-05T09",
+        "input_tokens": 56822,
+        "output_tokens": 1824,
+        "cached_tokens": 243328,
+        "reasoning_tokens": 216,
+        "thoughts_tokens": 0,
+        "tool_tokens": 0,
+        "total_tokens": 301974,
+        "estimated_cost": 0.6248672,
+        "input_cost": 0.454576,
+        "output_cost": 0.07296,
+        "cached_cost": 0.0973312
+      },
+      {
+        "bucket": "2026-12-05T10",
+        "input_tokens": 21797,
+        "output_tokens": 1780,
+        "cached_tokens": 1007744,
+        "reasoning_tokens": 360,
+        "thoughts_tokens": 0,
+        "tool_tokens": 0,
+        "total_tokens": 1067378,
+        "estimated_cost": 0.6486736000000001,
+        "input_cost": 0.174376,
+        "output_cost": 0.0712,
+        "cached_cost": 0.40309760000000006
+      },
+      {
+        "bucket": "2026-12-05T13",
+        "input_tokens": 8782,
+        "output_tokens": 2729,
+        "cached_tokens": 364800,
+        "reasoning_tokens": 97,
+        "thoughts_tokens": 0,
+        "tool_tokens": 0,
+        "total_tokens": 376311,
+        "estimated_cost": 0.325336,
+        "input_cost": 0.070256,
+        "output_cost": 0.10916000000000001,
+        "cached_cost": 0.14592000000000002
+      }
+    ],
+    "group_by": "hour"
+  }
+}

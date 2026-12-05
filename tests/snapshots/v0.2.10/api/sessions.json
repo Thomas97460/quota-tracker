@@ -1,0 +1,85 @@
+{
+  "path": "/api/sessions",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": "05e27548ebd3c6fca88838115974ac34d4f129133eb10bf93085387e800b03be",
+        "provider_id": "claude",
+        "external_session_id": "ce50621d-b10c-4624-be43-a660215ba176",
+        "model_name": "claude-opus-5-5",
+        "project_path": "/home/dev/src/billing",
+        "project_name": "billing",
+        "created_at": "2026-12-05T18:31:53.349Z",
+        "last_seen_at": "2026-12-05T18:32:17.146Z",
+        "metadata": "{\"source_file\":\"/tmp/quota-tracker-reference/.claude/projects/-home-dev-src-billing/ce50621d-b10c-4624-be43-a660215ba176.jsonl\",\"cli_version\":\"2.1.331\",\"git_branch\":\"main\"}"
+      },
+      {
+        "id": "73f9ceb1a2067bd5a4ab5d916d6bb616bf3c0612c64653b14e79fd128223a2ea",
+        "provider_id": "codex",
+        "external_session_id": "rollout-2026-12-05T10-41-20-01a24594-5a83-70a2-b24c-c9310401b65e",
+        "model_name": "gpt-6.2-astra",
+        "project_path": "/home/dev/src/acme-api",
+        "project_name": "acme-api",
+        "created_at": "2026-12-05T14:04:58.445Z",
+        "last_seen_at": "2026-12-05T14:04:58.445Z",
+        "metadata": "{\"cli_version\":null,\"source_file\":\"/tmp/quota-tracker-reference/.codex/sessions/2026/12/05/rollout-2026-12-05T10-41-20-01a24594-5a83-70a2-b24c-c9310401b65e.jsonl\"}"
+      },
+      {
+        "id": "b8ea2d614dad28063781cdbd398b22372f8b01f04976920cec9a5c2cf2363307",
+        "provider_id": "claude",
+        "external_session_id": "989ff532-2b2c-498e-bba4-6a86281e4fd2/agent-a0e846b682f5e2d35",
+        "model_name": "claude-haiku-5-5",
+        "project_path": "/home/dev/src/acme-api",
+        "project_name": "acme-api",
+        "created_at": "2026-12-04T21:54:09.975Z",
+        "last_seen_at": "2026-12-04T21:54:19.572Z",
+        "metadata": "{\"source_file\":\"/tmp/quota-tracker-reference/.claude/projects/-home-dev-src-acme-api/989ff532-2b2c-498e-bba4-6a86281e4fd2/subagents/agent-a0e846b682f5e2d35.jsonl\",\"cli_version\":\"2.1.331\",\"git_branch\":\"main\"}"
+      },
+      {
+        "id": "13c4c91575f7b1f025b8da3cf6e9aa5d9ec54da63adc46c7c4a2a36e2907ad18",
+        "provider_id": "claude",
+        "external_session_id": "989ff532-2b2c-498e-bba4-6a86281e4fd2/agent-a445390f392bbe147",
+        "model_name": "claude-opus-5-5",
+        "project_path": "/home/dev/src/acme-api",
+        "project_name": "acme-api",
+        "created_at": "2026-12-04T21:32:46.203Z",
+        "last_seen_at": "2026-12-04T21:32:53.815Z",
+        "metadata": "{\"source_file\":\"/tmp/quota-tracker-reference/.claude/projects/-home-dev-src-acme-api/989ff532-2b2c-498e-bba4-6a86281e4fd2/subagents/agent-a445390f392bbe147.jsonl\",\"cli_version\":\"2.1.331\",\"git_branch\":\"main\"}"
+      },
+      {
+        "id": "564b01af188f484b94abdedc79f32956cde7285f2cc4b1fab6719b8916d6ed35",
+        "provider_id": "claude",
+        "external_session_id": "989ff532-2b2c-498e-bba4-6a86281e4fd2",
+        "model_name": "claude-opus-5-5",
+        "project_path": "/home/dev/src/acme-api",
+        "project_name": "acme-api",
+        "created_at": "2026-12-04T21:29:56.371Z",
+        "last_seen_at": "2026-12-04T21:31:05.595Z",
+        "metadata": "{\"source_file\":\"/tmp/quota-tracker-reference/.claude/projects/-home-dev-src-acme-api/989ff532-2b2c-498e-bba4-6a86281e4fd2.jsonl\",\"cli_version\":\"2.1.331\",\"git_branch\":\"main\"}"
+      },
+      {
+        "id": "819efcdcc6a6c378a84545efda9c208bae4703b5abcb605bd6cd335ff6af1f95",
+        "provider_id": "claude",
+        "external_session_id": "5d0f3c1e-7a42-4b8e-9c1d-2e6f8a9b0c11",
+        "model_name": "claude-opus-5-5",
+        "project_path": "/home/dev/src/billing",
+        "project_name": "billing",
+        "created_at": "2026-12-03T08:00:00.000Z",
+        "last_seen_at": "2026-12-03T08:00:15.000Z",
+        "metadata": "{\"source_file\":\"/tmp/quota-tracker-reference/.claude/projects/-home-dev-src-billing/5d0f3c1e-7a42-4b8e-9c1d-2e6f8a9b0c11.jsonl\",\"cli_version\":\"2.1.331\",\"git_branch\":\"main\"}"
+      },
+      {
+        "id": "48ae733b5b0db85a655f1ffb8d6fcef9aa1f69ed3f36eab925bbe7c3f67eb289",
+        "provider_id": "codex",
+        "external_session_id": "rollout-2026-12-02T18-52-05-01a237e2-9486-7df0-8853-3d2235dcc3e1",
+        "model_name": "gpt-6.2-sol",
+        "project_path": "/home/dev/src/acme-api",
+        "project_name": "acme-api",
+        "created_at": "2026-12-02T17:52:08.389Z",
+        "last_seen_at": "2026-12-02T17:52:08.389Z",
+        "metadata": "{\"cli_version\":null,\"source_file\":\"/tmp/quota-tracker-reference/.codex/sessions/2026/12/02/rollout-2026-12-02T18-52-05-01a237e2-9486-7df0-8853-3d2235dcc3e1.jsonl\"}"
+      }
+    ]
+  }
+}

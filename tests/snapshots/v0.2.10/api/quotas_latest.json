@@ -1,0 +1,41 @@
+{
+  "path": "/api/quotas/latest",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "provider_id": "claude",
+        "quota_name": "5h",
+        "source": "active_probe",
+        "timestamp": "2026-12-04T09:00:00+00:00",
+        "used_percent": 7.0,
+        "remaining_percent": 93.0,
+        "window_minutes": 300,
+        "resets_at": "2026-12-04T13:00:00+00:00",
+        "raw_data": "{\"reference\":true}"
+      },
+      {
+        "provider_id": "claude",
+        "quota_name": "weekly",
+        "source": "active_probe",
+        "timestamp": "2026-12-05T09:00:00+00:00",
+        "used_percent": 45.0,
+        "remaining_percent": 55.0,
+        "window_minutes": 10080,
+        "resets_at": "2026-12-08T05:00:00+00:00",
+        "raw_data": "{\"reference\":true}"
+      },
+      {
+        "provider_id": "codex",
+        "quota_name": "primary",
+        "source": "active_probe",
+        "timestamp": "2026-12-05T13:50:00+00:00",
+        "used_percent": 51.0,
+        "remaining_percent": 49.0,
+        "window_minutes": 10080,
+        "resets_at": "2026-12-09T13:27:53+00:00",
+        "raw_data": "{\"reference\":true}"
+      }
+    ]
+  }
+}

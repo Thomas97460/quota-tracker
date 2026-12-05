@@ -1,0 +1,37 @@
+{
+  "path": "/api/token-usage?group_by=provider",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "bucket": "claude",
+        "input_tokens": 51,
+        "output_tokens": 8776,
+        "cached_tokens": 1408893,
+        "reasoning_tokens": 0,
+        "thoughts_tokens": 0,
+        "tool_tokens": 0,
+        "total_tokens": 1417720,
+        "estimated_cost": 0.41929479000000003,
+        "input_cost": 0.0001824,
+        "output_cost": 0.14168,
+        "cached_cost": 0.27743239000000003
+      },
+      {
+        "bucket": "codex",
+        "input_tokens": 94485,
+        "output_tokens": 6343,
+        "cached_tokens": 1629312,
+        "reasoning_tokens": 673,
+        "thoughts_tokens": 0,
+        "tool_tokens": 0,
+        "total_tokens": 1766197,
+        "estimated_cost": 1.6144888,
+        "input_cost": 0.713376,
+        "output_cost": 0.25342000000000003,
+        "cached_cost": 0.6476928000000001
+      }
+    ],
+    "group_by": "provider"
+  }
+}

@@ -1,0 +1,22 @@
+usage: quota-tracker config set [-h] [--provider {gemini,codex,copilot,claude,antigravity}]
+                                [--enabled {true,false}] [--home-path HOME_PATH]
+                                [--active-probe-enabled {true,false}]
+                                [--passive-sync-enabled {true,false}]
+                                [--active-probe-interval-minutes ACTIVE_PROBE_INTERVAL_MINUTES]
+                                [--passive-sync-interval-minutes PASSIVE_SYNC_INTERVAL_MINUTES]
+                                [--host HOST] [--port PORT] [--database-path DATABASE_PATH]
+                                [--log-level LOG_LEVEL]
+
+options:
+  -h, --help            show this help message and exit
+  --provider {gemini,codex,copilot,claude,antigravity}
+  --enabled {true,false}
+  --home-path HOME_PATH
+  --active-probe-enabled {true,false}
+  --passive-sync-enabled {true,false}
+  --active-probe-interval-minutes ACTIVE_PROBE_INTERVAL_MINUTES
+  --passive-sync-interval-minutes PASSIVE_SYNC_INTERVAL_MINUTES
+  --host HOST
+  --port PORT
+  --database-path DATABASE_PATH
+  --log-level LOG_LEVEL

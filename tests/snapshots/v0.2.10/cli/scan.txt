@@ -1,0 +1,6 @@
+usage: quota-tracker scan [-h] [--provider {all,gemini,codex,copilot,claude,antigravity}] [--full]
+
+options:
+  -h, --help            show this help message and exit
+  --provider {all,gemini,codex,copilot,claude,antigravity}
+  --full
