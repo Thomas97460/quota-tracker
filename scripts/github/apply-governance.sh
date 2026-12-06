@@ -3,10 +3,12 @@
 # and the branch/tag rulesets checked into .github/rulesets/.
 #
 # Prerequisites:
-#   - `gh auth login` as an account with admin rights on this repo. That
-#     account needs the "admin" role bypass baked into tags.json (actor_id 5)
-#     to be able to manually push release tags (see AGENTS.md: pushing a
-#     vX.Y.Z tag is the production-approval act itself).
+#   - `gh auth login` as an account with admin rights on this repo, or as the
+#     agents' GitHub App (algosia-agents, which has the Administration
+#     permission). Release tags are pushed by the admin role or by that App:
+#     both bypass tag-creation.json (creation only; see AGENTS.md: pushing a
+#     vX.Y.Z tag is the production-approval act itself). Only the admin role
+#     bypasses tags.json, which forbids moving or deleting a tag.
 #
 # Idempotent: re-running updates existing rulesets in place instead of
 # creating duplicates.
@@ -47,6 +49,7 @@ apply_ruleset() {
 
 apply_ruleset "${DIR}/.github/rulesets/main.json"
 apply_ruleset "${DIR}/.github/rulesets/tags.json"
+apply_ruleset "${DIR}/.github/rulesets/tag-creation.json"
 
 echo "== removing legacy classic branch protection on main =="
 # Superseded by main.json's ruleset above; left in place it stacks an

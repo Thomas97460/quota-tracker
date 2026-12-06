@@ -1,0 +1,21 @@
+{
+  "name": "release-tag-creation",
+  "target": "tag",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": { "include": ["refs/tags/v*"], "exclude": [] }
+  },
+  "rules": [{ "type": "creation" }],
+  "bypass_actors": [
+    {
+      "actor_id": 5,
+      "actor_type": "RepositoryRole",
+      "bypass_mode": "always"
+    },
+    {
+      "actor_id": 6046433,
+      "actor_type": "Integration",
+      "bypass_mode": "always"
+    }
+  ]
+}

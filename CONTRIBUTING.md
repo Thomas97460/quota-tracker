@@ -90,7 +90,7 @@ There is no release automation in this repo, by design:
 
 - Bump the version in `pyproject.toml` in a normal PR, merged like any other change — do this in a commit *before* tagging, since `nix/package.nix` reads the version straight from the committed file.
 - Once that's on `main`, **pushing a `vX.Y.Z` tag on that commit is itself the production-approval act**: `git tag vX.Y.Z <sha> && git push origin vX.Y.Z`. There is no PR to merge, no separate click — the tag push triggers `release.yml`, which builds and publishes the GitHub Release with both Linux binaries attached and auto-generated release notes.
-- The `v*` tags are protected against being moved or deleted (only the repository admin role can even create/update/delete one, and that's meant for this manual tag-push flow, not for rewriting history).
+- The `v*` tags are protected: only the repository admin role and the agents' GitHub App (`algosia-agents`) can create one (`.github/rulesets/tag-creation.json`), for this manual tag-push flow; only the admin role can move or delete one (`.github/rulesets/tags.json`), and that is not meant for rewriting history.
 - "Rollback" here means **repointing what `releases/latest` resolves to**, since `install.sh` and Nix installs both pull by tag rather than through a server you control: mark the previous good release as latest again (or `git tag` a new patch release) rather than trying to push a change to users' machines.
 
 ### Code Style & Guidelines

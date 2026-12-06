@@ -19,9 +19,10 @@ Never add `Co-Authored-By` or any authorship trailer to commit messages.
   PR, so a code-owner-review requirement would just permanently block every
   agent-opened PR. This is a procedural rule, not an ACL — see
   `CONTRIBUTING.md` for how this was resolved.
-- Never move or delete an existing `v*` tag — the tag ruleset blocks this for
-  everyone except the repository admin role, and even then it should never
-  happen (see "Rollback": always roll forward with a new tag).
+- Never move or delete an existing `v*` tag — the `release-tag-protection`
+  ruleset blocks this for everyone except the repository admin role, and even
+  then it should never happen (see "Rollback": always roll forward with a new
+  tag).
 - No secrets in versioned files.
 - Unit test coverage ≥ 90% (`pytest --cov-fail-under=90`) and docstring
   coverage ≥ 90% (`interrogate`) are enforced by required CI checks; do not
@@ -121,7 +122,10 @@ to generate either: squash-merge + Conventional Commit titles already make
    `git tag vX.Y.Z <sha> && git push origin vX.Y.Z`. **This tag push is
    itself the production-approval act** — there is no separate PR or click
    to wait for. It triggers `release.yml`, which builds and publishes the
-   GitHub Release with both Linux binaries attached.
+   GitHub Release with both Linux binaries attached. Only the repository
+   admin role and the agents' GitHub App (`algosia-agents`) may create a
+   `v*` tag (the `release-tag-creation` ruleset); nobody but the admin role
+   may move or delete one.
 3. Never push a `vX.Y.Z` tag without explicit human opt-in in the current
    conversation (see "Hard stops") — pushing the tag *is* the approval.
 4. **Don't stop at the tag push.** Watch `release.yml` through to completion
