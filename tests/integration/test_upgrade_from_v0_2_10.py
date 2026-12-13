@@ -64,10 +64,21 @@ CORRECTIONS: dict[str, set[str]] = {
 }
 # Routes whose items v0.2.10 returns in no set order (no ORDER BY: SQLite's choice).
 UNORDERED = {"quotas_latest", "quotas_latest_claude"}
-# Fields added to existing answers: the optional prices, unset (their defaults
-# apply) in every model's pricing.
+# Pricing fields and model IDs added since the reference release. Their values
+# are covered by test_config.py.
 ADDITIONS: dict[str, dict[str, set[str]]] = {
-    "config": {"config/pricing/*": {"cache_write_5m_1m", "cache_write_1h_1m", "fast_multiplier"}},
+    "config": {
+        "config/pricing/*": {"cache_write_5m_1m", "cache_write_1h_1m", "fast_multiplier"},
+        "config/pricing": {
+            "claude:claude-haiku-4-5-20251001",
+            "claude:claude-opus-4-1-20250805",
+            "claude:claude-opus-4-20250514",
+            "claude:claude-opus-4-5-20251101",
+            "claude:claude-sonnet-4-20250514",
+            "claude:claude-sonnet-4-5-20250929",
+            "codex:gpt-6.3-astra",
+        },
+    },
 }
 
 
@@ -118,12 +129,11 @@ def _at(value: Any, path: list[str], change: Callable[[Any], Any]) -> Any:
 
 
 def _without(added: set[str]) -> Callable[[Any], Any]:
-    """Drop the added keys of a dict, checking they are unset."""
+    """Drop keys absent from the reference release."""
 
     def drop(value: Any) -> Any:
         """The dict without the added keys."""
 
-        assert all(value.get(key) is None for key in added)
         return {key: item for key, item in value.items() if key not in added}
 
     return drop
