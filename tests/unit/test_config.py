@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
+import pytest
+
 from quota_tracker.config import (
     AppConfig,
     ModelPricing,
@@ -22,52 +26,95 @@ def test_default_pricing_includes_claude_opus_4_8() -> None:
         assert model_pricing.output_1m == 25.00
 
 
-def test_default_pricing_includes_latest_codex_models() -> None:
+@pytest.mark.parametrize(
+    ("model", "input_rate", "output_rate", "read_rate", "write_rate", "fast_multiplier"),
+    [
+        ("gpt-6.3-astra", 8, 40, 0.40, 10, 2),
+        ("gpt-6.2-astra", 8, 40, 0.40, 10, 2),
+        ("gpt-6.2-sol", 2, 10, 0.10, 2.50, 2),
+        ("gpt-6.1-terra", 1, 5, 0.05, 1.25, 2),
+        ("gpt-6.1-sol", 2, 10, 0.10, 2.50, 2),
+        ("gpt-6-astra", 10, 50, 1, 12.50, 2),
+        ("gpt-6-sol", 2, 10, 0.20, 2.50, 2),
+        ("gpt-6-luna", 0.10, 0.50, 0.01, 0.125, 2),
+        ("gpt-5.6", 5, 30, 0.50, 6.25, 2),
+        ("gpt-5.6-sol", 5, 30, 0.50, 6.25, 2),
+        ("gpt-5.6-terra", 2, 12, 0.20, 2.50, 2),
+        ("gpt-5.6-luna", 0.20, 1.20, 0.02, 0.25, 2),
+        ("gpt-5.5", 5, 30, 0.50, 5, 2.5),
+        ("gpt-5.4", 2.50, 15, 0.25, 2.50, 2),
+        ("gpt-5.4-mini", 0.75, 4.50, 0.075, 0.75, 2),
+        ("gpt-5.3-codex", 1.75, 14, 0.175, 1.75, 2),
+        ("gpt-5.2", 1.75, 14, 0.175, 1.75, 2),
+        ("gpt-5.1", 1.25, 10, 0.125, 1.25, 2),
+        ("gpt-6.2-astra-law", 8, 40, 0.40, 10, 1),
+        ("gpt-6-rosalind", 10, 50, 1, 12.50, 1),
+        ("gpt-6-cyber", 20, 100, 2, 25, 1),
+        ("gpt-5.6-cyber", 12.50, 75, 1.25, 15.625, 1),
+        ("gpt-daybreak-blue-latest", 5, 30, 0.50, 6.25, 1),
+        ("gpt-daybreak-red-latest", 12.50, 75, 1.25, 15.625, 1),
+    ],
+)
+def test_default_codex_standard_and_fast_prices(
+    model: str,
+    input_rate: float,
+    output_rate: float,
+    read_rate: float,
+    write_rate: float,
+    fast_multiplier: float,
+) -> None:
+    """Codex prices include the default 30-minute cache writes and published Fast rates."""
+    price = get_default_pricing()[f"codex:{model}"].resolved("codex")
+
+    assert price.input_1m == input_rate
+    assert price.output_1m == output_rate
+    assert price.cache_read_1m == read_rate
+    assert price.cache_write_5m_1m == write_rate
+    assert price.fast_multiplier == fast_multiplier
+
+
+@pytest.mark.parametrize(
+    ("model", "input_rate", "output_rate", "read_rate", "fast_multiplier"),
+    [
+        ("claude-fable-5.2", 8, 40, 0.20, 2),
+        ("claude-fable-5-2", 8, 40, 0.20, 2),
+        ("claude-mythos-5.2", 8, 40, 0.20, 2),
+        ("claude-mythos-5-2", 8, 40, 0.20, 2),
+        ("claude-opus-5.5", 4, 20, 0.20, 2),
+        ("claude-opus-5-5", 4, 20, 0.20, 2),
+        ("claude-opus-5", 5, 25, 0.50, 2),
+        ("claude-opus-4-8", 5, 25, 0.50, 2),
+        ("claude-opus-4-7", 5, 25, 0.50, 6),
+    ],
+)
+def test_default_claude_standard_and_fast_prices(
+    model: str, input_rate: float, output_rate: float, read_rate: float, fast_multiplier: float
+) -> None:
+    """Claude's Fast rates apply to cache reads and both write lifetimes as well."""
+    price = get_default_pricing()[f"claude:{model}"].resolved("claude")
+
+    assert price.input_1m == input_rate
+    assert price.output_1m == output_rate
+    assert price.cache_read_1m == read_rate
+    assert price.cache_write_5m_1m == input_rate * 1.25
+    assert price.cache_write_1h_1m == input_rate * 2
+    assert price.fast_multiplier == fast_multiplier
+
+
+def test_default_pricing_covers_claude_snapshot_ids() -> None:
+    """Dated Claude IDs have their published rates in historical transcripts."""
     pricing = get_default_pricing()
-
-    assert pricing["codex:gpt-6.1-sol"] == ModelPricing(
-        input_1m=2.00, cached_1m=0.10, output_1m=10.00
+    assert pricing["claude:claude-opus-4-20250514"] == ModelPricing(
+        input_1m=15, cached_1m=1.5, output_1m=75
     )
-    assert pricing["codex:gpt-6-astra"] == ModelPricing(
-        input_1m=10.00, cached_1m=1.00, output_1m=50.00
-    )
-    assert pricing["codex:gpt-6-sol"] == ModelPricing(
-        input_1m=2.00, cached_1m=0.20, output_1m=10.00
-    )
-    assert pricing["codex:gpt-6-luna"] == ModelPricing(
-        input_1m=0.10, cached_1m=0.01, output_1m=0.50
-    )
-    assert pricing["codex:gpt-reserve"] == ModelPricing(
-        input_1m=0.10, cached_1m=0.01, output_1m=0.50
-    )
-    assert pricing["codex:gpt-5.6"] == ModelPricing(input_1m=5.00, cached_1m=0.50, output_1m=30.00)
-    assert pricing["codex:gpt-5.6-sol"] == pricing["codex:gpt-5.6"]
-    assert pricing["codex:gpt-5.6-terra"] == ModelPricing(
-        input_1m=2.00, cached_1m=0.20, output_1m=12.00
-    )
-    assert pricing["codex:gpt-5.6-luna"] == ModelPricing(
-        input_1m=0.20, cached_1m=0.02, output_1m=1.20
-    )
-    assert pricing["codex:gpt-5.2"] == ModelPricing(input_1m=1.75, cached_1m=0.175, output_1m=14.00)
-
-
-def test_default_pricing_includes_claude_opus_5() -> None:
-    pricing = get_default_pricing()
-
-    for provider_id in ("claude", "antigravity"):
-        assert pricing[f"{provider_id}:claude-opus-5"] == ModelPricing(
-            input_1m=5.00, cached_1m=0.50, output_1m=25.00
-        )
-
-
-def test_default_pricing_includes_claude_opus_5_5() -> None:
-    pricing = get_default_pricing()
-
-    expected = ModelPricing(input_1m=4.00, cached_1m=0.20, output_1m=20.00)
-    assert pricing["claude:claude-opus-5.5"] == expected
-    assert pricing["claude:claude-opus-5-5"] == expected
-    assert pricing["antigravity:claude-opus-5.5"] == expected
-    assert pricing["copilot:claude-opus-5.5"] == expected
+    for snapshot, alias in (
+        ("claude-opus-4-5-20251101", "claude-opus-4-5"),
+        ("claude-opus-4-1-20250805", "claude-opus-4-1"),
+        ("claude-sonnet-4-5-20250929", "claude-sonnet-4-5"),
+        ("claude-sonnet-4-20250514", "claude-sonnet-4"),
+        ("claude-haiku-4-5-20251001", "claude-haiku-4-5"),
+    ):
+        assert pricing[f"claude:{snapshot}"] == pricing[f"claude:{alias}"]
 
 
 def test_default_pricing_uses_current_claude_sonnet_5_rate() -> None:
@@ -240,10 +287,10 @@ def test_default_pricing_includes_november_2026_models() -> None:
         "grok-4.7": ModelPricing(input_1m=2.00, cached_1m=0.50, output_1m=6.00),
     }
     providers = {
-        "gpt-6.2-astra": ("codex", "copilot"),
-        "gpt-6.2-sol": ("codex", "copilot"),
-        "gpt-6.1-terra": ("codex", "copilot"),
-        "claude-fable-5.2": ("claude", "antigravity", "copilot"),
+        "gpt-6.2-astra": ("copilot",),
+        "gpt-6.2-sol": ("copilot",),
+        "gpt-6.1-terra": ("copilot",),
+        "claude-fable-5.2": ("antigravity", "copilot"),
         "claude-sonnet-5.5": ("claude", "antigravity", "copilot"),
         "claude-haiku-5.5": ("claude", "copilot"),
         "gemini-4-carbon": ("gemini", "antigravity", "copilot"),
@@ -258,7 +305,6 @@ def test_default_pricing_includes_november_2026_models() -> None:
     for model_id, model_pricing in expected.items():
         for provider_id in providers[model_id]:
             assert pricing[f"{provider_id}:{model_id}"] == model_pricing
-    assert pricing["claude:claude-fable-5-2"] == expected["claude-fable-5.2"]
     assert pricing["claude:claude-sonnet-5-5"] == expected["claude-sonnet-5.5"]
     assert pricing["claude:claude-haiku-5-5"] == expected["claude-haiku-5.5"]
     assert pricing["codex:gpt-5"] == ModelPricing(input_1m=1.25, cached_1m=0.125, output_1m=10.00)
@@ -313,9 +359,7 @@ def test_load_config_replaces_superseded_defaults_but_preserves_custom_prices(tm
 
     loaded = load_config(str(config_path))
 
-    assert loaded.pricing["codex:gpt-5.6"] == ModelPricing(
-        input_1m=5.00, cached_1m=0.50, output_1m=30.00
-    )
+    assert loaded.pricing["codex:gpt-5.6"] == get_default_pricing()["codex:gpt-5.6"]
     assert loaded.pricing["copilot:gpt-5.6-sol"] == ModelPricing(
         input_1m=4.00, cached_1m=0.40, output_1m=20.00
     )
@@ -343,6 +387,33 @@ def test_december_catalog_upgrades_saved_prices(tmp_path) -> None:
         input_1m=4, cached_1m=0.2, output_1m=20
     )
     assert pricing["antigravity:gemini-4-argon"] == custom
-    assert pricing["codex:gpt-6-rosalind"] == ModelPricing(input_1m=10, cached_1m=1, output_1m=50)
-    assert pricing["codex:gpt-6-cyber"] == ModelPricing(input_1m=20, cached_1m=2, output_1m=100)
-    assert pricing["codex:gpt-6.2-astra-law"] == pricing["codex:gpt-6.2-astra"]
+
+    defaults = get_default_pricing()
+    assert pricing["codex:gpt-6-rosalind"] == defaults["codex:gpt-6-rosalind"]
+    assert pricing["codex:gpt-6.3-astra"] == defaults["codex:gpt-6.3-astra"]
+
+
+def test_saved_defaults_upgrade_fast_and_cache_rates(tmp_path: Path) -> None:
+    """A saved standard price can be current while its optional defaults are superseded."""
+    config_path = str(tmp_path / "config.json")
+    opus = ModelPricing(input_1m=4, cached_1m=0.20, output_1m=20)
+    sol = ModelPricing(input_1m=2, cached_1m=0.10, output_1m=10)
+    custom_opus = opus.model_copy(update={"fast_multiplier": 3.0})
+    custom_sol = sol.model_copy(update={"cache_write_5m_1m": 9.0})
+    saved = AppConfig(
+        pricing={
+            "claude:claude-opus-5-5": opus,
+            "claude:claude-opus-5.5": custom_opus,
+            "codex:gpt-6.2-sol": sol,
+            "codex:gpt-6.1-sol": custom_sol,
+            "codex:gpt-6.2-astra-law": ModelPricing(input_1m=8, cached_1m=0.40, output_1m=40),
+        }
+    )
+    save_config(saved, config_path)
+
+    prices = load_config(config_path).pricing
+    defaults = get_default_pricing()
+    for key in ("claude:claude-opus-5-5", "codex:gpt-6.2-sol", "codex:gpt-6.2-astra-law"):
+        assert prices[key] == defaults[key]
+    assert prices["claude:claude-opus-5.5"] == custom_opus
+    assert prices["codex:gpt-6.1-sol"] == custom_sol
