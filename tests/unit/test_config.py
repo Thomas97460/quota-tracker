@@ -47,8 +47,24 @@ def test_default_pricing_includes_claude_opus_4_8() -> None:
         ("gpt-5.3-codex", 1.75, 14, 0.175, 1.75, 2),
         ("gpt-5.2", 1.75, 14, 0.175, 1.75, 2),
         ("gpt-5.1", 1.25, 10, 0.125, 1.25, 2),
+        ("gpt-5.2-pro", 21, 168, 0, 21, 1),
+        ("gpt-4.1", 2, 8, 0.50, 2, 1.75),
+        ("gpt-4.1-mini", 0.40, 1.60, 0.10, 0.40, 1.75),
+        ("gpt-4o", 2.50, 10, 1.25, 2.50, 1.7),
+        ("gpt-4o-mini", 0.15, 0.60, 0.075, 0.15, 5 / 3),
+        ("chat-latest", 5, 30, 0.50, 5, 1),
+        ("gpt-5-search-api", 1.25, 10, 0.125, 1.25, 1),
+        ("gpt-6.3-astra-law", 8, 40, 0.40, 10, 1),
         ("gpt-6.2-astra-law", 8, 40, 0.40, 10, 1),
+        ("gpt-6.3-astra-healthcare", 8, 40, 0.40, 10, 2),
+        ("gpt-6.2-astra-healthcare", 8, 40, 0.40, 10, 2),
+        ("gpt-6.2-sol-healthcare", 2, 10, 0.10, 2.50, 2),
+        ("gpt-6-astra-healthcare", 10, 50, 1, 10, 2),
+        ("gpt-6.1-sol-healthcare", 2, 10, 0.10, 2, 2),
+        ("gpt-6.1-terra-healthcare", 1, 5, 0.05, 1.25, 2),
+        ("gpt-6-luna-healthcare", 0.10, 0.50, 0.01, 0.125, 2),
         ("gpt-6-rosalind", 10, 50, 1, 12.50, 1),
+        ("gpt-6.2-cyber", 40, 200, 2, 50, 1),
         ("gpt-6-cyber", 20, 100, 2, 25, 1),
         ("gpt-5.6-cyber", 12.50, 75, 1.25, 15.625, 1),
         ("gpt-daybreak-blue-latest", 5, 30, 0.50, 6.25, 1),
@@ -80,11 +96,13 @@ def test_default_codex_standard_and_fast_prices(
         ("claude-fable-5-2", 8, 40, 0.20, 2),
         ("claude-mythos-5.2", 8, 40, 0.20, 2),
         ("claude-mythos-5-2", 8, 40, 0.20, 2),
+        ("claude-opus-5-6", 4, 20, 0.20, 2),
         ("claude-opus-5.5", 4, 20, 0.20, 2),
         ("claude-opus-5-5", 4, 20, 0.20, 2),
         ("claude-opus-5", 5, 25, 0.50, 2),
         ("claude-opus-4-8", 5, 25, 0.50, 2),
         ("claude-opus-4-7", 5, 25, 0.50, 6),
+        ("claude-sonnet-5-6", 2, 10, 0.10, 6),
     ],
 )
 def test_default_claude_standard_and_fast_prices(
@@ -342,6 +360,10 @@ def test_load_config_backfills_pricing_for_new_models(tmp_path) -> None:
     assert loaded.pricing["claude:claude-opus-4-7"].input_1m == 99.0
     # A model absent from the saved file is backfilled from the defaults.
     assert loaded.pricing["claude:claude-opus-4-8"].output_1m == 25.00
+    assert (
+        loaded.pricing["claude:claude-opus-5-6"] == get_default_pricing()["claude:claude-opus-5-6"]
+    )
+    assert loaded.pricing["codex:gpt-6.2-cyber"] == get_default_pricing()["codex:gpt-6.2-cyber"]
 
 
 def test_load_config_replaces_superseded_defaults_but_preserves_custom_prices(tmp_path) -> None:
