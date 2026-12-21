@@ -79,7 +79,7 @@ class ResolvedPricing(BaseModel):
 
 
 def get_default_pricing() -> dict[str, ModelPricing]:
-    """Return default standard/default-tier pricing as of 2026-12-13."""
+    """Return default standard/default-tier pricing as of 2026-12-21."""
 
     # Key format: "provider_id:model_name"
     # Prices are per 1M tokens in USD.
@@ -171,15 +171,62 @@ def get_default_pricing() -> dict[str, ModelPricing]:
             cache_write_5m_1m=0.25,
             fast_multiplier=2.0,
         ),
+        "codex:gpt-6.3-astra-law": ModelPricing(
+            input_1m=8.00, cached_1m=0.40, output_1m=40.00, cache_write_5m_1m=10.00
+        ),
         "codex:gpt-6.2-astra-law": ModelPricing(
             input_1m=8.00, cached_1m=0.4, output_1m=40.00, cache_write_5m_1m=10.00
         ),
         "codex:gpt-6-astra-law": ModelPricing(input_1m=10.00, cached_1m=1, output_1m=50.00),
+        "codex:gpt-6.3-astra-healthcare": ModelPricing(
+            input_1m=8.00,
+            cached_1m=0.40,
+            output_1m=40.00,
+            cache_write_5m_1m=10.00,
+            fast_multiplier=2.0,
+        ),
+        "codex:gpt-6.2-astra-healthcare": ModelPricing(
+            input_1m=8.00,
+            cached_1m=0.40,
+            output_1m=40.00,
+            cache_write_5m_1m=10.00,
+            fast_multiplier=2.0,
+        ),
+        "codex:gpt-6.2-sol-healthcare": ModelPricing(
+            input_1m=2.00,
+            cached_1m=0.10,
+            output_1m=10.00,
+            cache_write_5m_1m=2.50,
+            fast_multiplier=2.0,
+        ),
+        "codex:gpt-6-astra-healthcare": ModelPricing(
+            input_1m=10.00, cached_1m=1.00, output_1m=50.00, fast_multiplier=2.0
+        ),
+        "codex:gpt-6.1-sol-healthcare": ModelPricing(
+            input_1m=2.00, cached_1m=0.10, output_1m=10.00, fast_multiplier=2.0
+        ),
+        "codex:gpt-6.1-terra-healthcare": ModelPricing(
+            input_1m=1.00,
+            cached_1m=0.05,
+            output_1m=5.00,
+            cache_write_5m_1m=1.25,
+            fast_multiplier=2.0,
+        ),
+        "codex:gpt-6-luna-healthcare": ModelPricing(
+            input_1m=0.10,
+            cached_1m=0.01,
+            output_1m=0.50,
+            cache_write_5m_1m=0.125,
+            fast_multiplier=2.0,
+        ),
         "codex:gpt-6-rosalind": ModelPricing(
             input_1m=10.00, cached_1m=1, output_1m=50.00, cache_write_5m_1m=12.50
         ),
         "codex:gpt-rosalind-research": ModelPricing(input_1m=5.00, cached_1m=0.5, output_1m=25.00),
         "codex:gpt-rosalind-discovery": ModelPricing(input_1m=5.00, cached_1m=0.5, output_1m=25.00),
+        "codex:gpt-6.2-cyber": ModelPricing(
+            input_1m=40.00, cached_1m=2.00, output_1m=200.00, cache_write_5m_1m=50.00
+        ),
         "codex:gpt-6-cyber": ModelPricing(
             input_1m=20.00, cached_1m=2, output_1m=100.00, cache_write_5m_1m=25.00
         ),
@@ -219,6 +266,7 @@ def get_default_pricing() -> dict[str, ModelPricing]:
         "codex:gpt-5.2": ModelPricing(
             input_1m=1.75, cached_1m=0.175, output_1m=14.00, fast_multiplier=2.0
         ),
+        "codex:gpt-5.2-pro": ModelPricing(input_1m=21.00, output_1m=168.00),
         "codex:gpt-5.1-codex": ModelPricing(input_1m=1.25, cached_1m=0.125, output_1m=10.00),
         "codex:gpt-5.1-codex-max": ModelPricing(input_1m=1.25, cached_1m=0.125, output_1m=10.00),
         "codex:gpt-5.1-codex-mini": ModelPricing(input_1m=0.25, cached_1m=0.025, output_1m=2.00),
@@ -227,6 +275,20 @@ def get_default_pricing() -> dict[str, ModelPricing]:
         ),
         "codex:gpt-5-codex": ModelPricing(input_1m=1.25, cached_1m=0.125, output_1m=10.00),
         "codex:gpt-5": ModelPricing(input_1m=1.25, cached_1m=0.125, output_1m=10.00),
+        "codex:gpt-4.1": ModelPricing(
+            input_1m=2.00, cached_1m=0.50, output_1m=8.00, fast_multiplier=1.75
+        ),
+        "codex:gpt-4.1-mini": ModelPricing(
+            input_1m=0.40, cached_1m=0.10, output_1m=1.60, fast_multiplier=1.75
+        ),
+        "codex:gpt-4o": ModelPricing(
+            input_1m=2.50, cached_1m=1.25, output_1m=10.00, fast_multiplier=1.7
+        ),
+        "codex:gpt-4o-mini": ModelPricing(
+            input_1m=0.15, cached_1m=0.075, output_1m=0.60, fast_multiplier=5 / 3
+        ),
+        "codex:chat-latest": ModelPricing(input_1m=5.00, cached_1m=0.50, output_1m=30.00),
+        "codex:gpt-5-search-api": ModelPricing(input_1m=1.25, cached_1m=0.125, output_1m=10.00),
         # Anthropic (platform.claude.com/docs/en/about-claude/pricing).
         "claude:claude-fable-5.2": ModelPricing(
             input_1m=8.00, cached_1m=0.2, output_1m=40.00, fast_multiplier=2.0
@@ -246,6 +308,9 @@ def get_default_pricing() -> dict[str, ModelPricing]:
         "claude:claude-fable-5-1": ModelPricing(input_1m=10.00, cached_1m=0.25, output_1m=50.00),
         "claude:claude-fable-5": ModelPricing(input_1m=10.00, cached_1m=1.00, output_1m=50.00),
         "claude:claude-mythos-5": ModelPricing(input_1m=10.00, cached_1m=1.00, output_1m=50.00),
+        "claude:claude-opus-5-6": ModelPricing(
+            input_1m=4.00, cached_1m=0.20, output_1m=20.00, fast_multiplier=2.0
+        ),
         "claude:claude-opus-5.5": ModelPricing(
             input_1m=4.00, cached_1m=0.20, output_1m=20.00, fast_multiplier=2.0
         ),
@@ -263,6 +328,7 @@ def get_default_pricing() -> dict[str, ModelPricing]:
         "claude:claude-opus-4-6": ModelPricing(input_1m=5.00, cached_1m=0.50, output_1m=25.00),
         "claude:claude-opus-4-5": ModelPricing(input_1m=5.00, cached_1m=0.50, output_1m=25.00),
         "claude:claude-opus-4-1": ModelPricing(input_1m=15.00, cached_1m=1.50, output_1m=75.00),
+        "claude:claude-sonnet-5-6": ModelPricing(input_1m=2.00, cached_1m=0.10, output_1m=10.00),
         "claude:claude-sonnet-5.5": ModelPricing(input_1m=2.00, cached_1m=0.1, output_1m=10.00),
         "claude:claude-sonnet-5-5": ModelPricing(input_1m=2.00, cached_1m=0.1, output_1m=10.00),
         "claude:claude-sonnet-5": ModelPricing(input_1m=2.00, cached_1m=0.20, output_1m=10.00),
