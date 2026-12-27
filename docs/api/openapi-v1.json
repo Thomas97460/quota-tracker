@@ -228,7 +228,7 @@
         "type": "object"
       },
       "Status": {
-        "description": "The daemon, its version and its providers.",
+        "description": "The daemon, its version, its scheduler and its providers.\n\n``scheduler`` is whether the loop that reads the providers is alive;\n``scheduler_error`` is why its last run failed, null once one succeeds.",
         "properties": {
           "api": {
             "const": "v1",
@@ -247,6 +247,17 @@
             "title": "Scheduler",
             "type": "boolean"
           },
+          "scheduler_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduler Error"
+          },
           "version": {
             "title": "Version",
             "type": "string"
@@ -255,6 +266,7 @@
         "required": [
           "version",
           "scheduler",
+          "scheduler_error",
           "providers"
         ],
         "title": "Status",
@@ -627,7 +639,7 @@
     },
     "/api/v1/status": {
       "get": {
-        "description": "The daemon's version, and when each provider was last read.",
+        "description": "The version, whether the scheduler runs, and when each provider was last read.",
         "operationId": "status_api_v1_status_get",
         "responses": {
           "200": {

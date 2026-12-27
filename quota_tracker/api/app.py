@@ -91,7 +91,7 @@ def create_app(
         config_path_str=config_path_str,
         service=service,
     )
-    register_v1(app, db_path=db_path, config=config, scheduler=service is not None)
+    register_v1(app, db_path=db_path, config=config, service=service)
     _mount_frontend(app)
     return app
 

@@ -38,6 +38,7 @@ LOGGER = logging.getLogger(__name__)
 TOKEN_DETAIL_KEYS = tuple(field.name for field in fields(TokenDetail))
 PROVIDERS = ("gemini", "codex", "copilot", "claude", "antigravity")
 AUTO_PROBE_PROVIDERS = ("gemini", "codex", "copilot", "claude", "antigravity")
+MAX_RETRY_SECONDS = 60.0
 
 
 @dataclass(frozen=True)
@@ -72,6 +73,19 @@ class DaemonService:
         configure_logging(log_level)
         self._stop_event = threading.Event()
         self._thread: threading.Thread | None = None
+        self._scheduler_error: str | None = None
+
+    @property
+    def scheduler_running(self) -> bool:
+        """Whether the scheduler loop is alive."""
+
+        return self._thread is not None and self._thread.is_alive()
+
+    @property
+    def scheduler_error(self) -> str | None:
+        """Why the last scheduler tick failed, None once a tick succeeds."""
+
+        return self._scheduler_error
 
     def migrate_and_prepare(self) -> None:
         """Apply migrations and ensure default providers exist."""
@@ -362,19 +376,44 @@ class DaemonService:
         for provider_id in probe_due:
             self.run_probe(provider=provider_id)
 
-    def start_scheduler(self, sleep_seconds: float = 1.0) -> None:
-        """Start background scheduler loop."""
+    def _try_tick(self) -> bool:
+        """Run one tick; log a failure and keep it as the scheduler's error."""
 
-        if self._thread and self._thread.is_alive():
+        started = time.time()
+        try:
+            self.tick()
+        except Exception as exc:
+            # The loop outlives any failure (full disk, locked database): the next tick retries.
+            self._scheduler_error = f"{type(exc).__name__}: {exc}"
+            LOGGER.exception(
+                json.dumps(
+                    {
+                        "operation": "scheduler_tick",
+                        "outcome": "error",
+                        "elapsed_ms": int((time.time() - started) * 1000),
+                        "error_summary": self._scheduler_error,
+                    },
+                    ensure_ascii=True,
+                )
+            )
+            return False
+        self._scheduler_error = None
+        return True
+
+    def start_scheduler(self, sleep_seconds: float = 1.0) -> None:
+        """Start background scheduler loop, which retries failed ticks ever less often."""
+
+        if self.scheduler_running:
             return
         self._stop_event.clear()
 
         def _loop() -> None:
             """Run periodic ticks until the stop event is set."""
 
+            delay = sleep_seconds
             while not self._stop_event.is_set():
-                self.tick()
-                self._stop_event.wait(sleep_seconds)
+                delay = sleep_seconds if self._try_tick() else min(delay * 2, MAX_RETRY_SECONDS)
+                self._stop_event.wait(delay)
 
         self._thread = threading.Thread(target=_loop, daemon=True)
         self._thread.start()

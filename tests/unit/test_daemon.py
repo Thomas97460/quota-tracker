@@ -3,12 +3,17 @@
 from __future__ import annotations
 
 import json
+import threading
+import time
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+from fastapi.testclient import TestClient
 
+from quota_tracker.api import create_app
 from quota_tracker.daemon import DaemonService
 from quota_tracker.db import apply_migrations, connect_db, get_provider_row, update_provider_row
 from quota_tracker.providers import PassiveSyncResult
@@ -329,6 +334,80 @@ def test_start_scheduler_idempotent(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     service.start_scheduler(sleep_seconds=0.01)
     service.start_scheduler(sleep_seconds=0.01)
     service.stop_scheduler()
+
+
+def test_scheduler_resumes_after_database_outage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The loop outlives a database it cannot open, says so, and reads again once it can."""
+
+    db_path = tmp_path / "db.sqlite3"
+    service = DaemonService(str(db_path))
+    service.migrate_and_prepare()
+    scanned = threading.Event()
+    monkeypatch.setattr(service, "run_scan", lambda provider="all", full=False: scanned.set())
+    monkeypatch.setattr(service, "run_probe", lambda provider="all": None)
+    status = TestClient(create_app(service=service, db_path=tmp_path / "api.sqlite3"))
+
+    def wait_for(condition: Callable[[], bool]) -> None:
+        """Wait for the scheduler thread to reach a state."""
+
+        deadline = time.monotonic() + 10
+        while not condition():
+            assert time.monotonic() < deadline
+            time.sleep(0.01)
+
+    aside = tmp_path / "aside.sqlite3"
+    db_path.rename(aside)
+    db_path.mkdir()
+    service.start_scheduler(sleep_seconds=0.01)
+    try:
+        wait_for(lambda: service.scheduler_error is not None)
+        down = status.get("/api/v1/status").json()
+        assert down["scheduler"] is True
+        assert down["scheduler_error"].startswith("OperationalError: ")
+        assert not scanned.is_set()
+
+        db_path.rmdir()
+        aside.rename(db_path)
+        assert scanned.wait(10)
+        wait_for(lambda: service.scheduler_error is None)
+        assert status.get("/api/v1/status").json()["scheduler_error"] is None
+        assert status.get("/api/health").json()["scheduler"]["enabled"] is True
+    finally:
+        service.stop_scheduler()
+    assert status.get("/api/v1/status").json()["scheduler"] is False
+
+
+def test_scheduler_spaces_out_retries_while_failing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Each failure in a row doubles the wait, up to a ceiling; a success resets it."""
+
+    service = DaemonService(str(tmp_path / "db.sqlite3"))
+    outcomes = iter([False] * 8 + [True, False])
+    waits: list[float] = []
+
+    def tick() -> None:
+        """Fail as told."""
+
+        if not next(outcomes):
+            raise OSError("no space left on device")
+
+    def wait(timeout: float) -> bool:
+        """Record the wait instead of sleeping; stop after the last outcome."""
+
+        waits.append(timeout)
+        if len(waits) == 10:
+            service._stop_event.set()
+        return False
+
+    monkeypatch.setattr(service, "tick", tick)
+    monkeypatch.setattr(service._stop_event, "wait", wait)
+    service.start_scheduler(sleep_seconds=1.0)
+    assert service._thread is not None
+    service._thread.join(timeout=10)
+    assert waits == [2.0, 4.0, 8.0, 16.0, 32.0, 60.0, 60.0, 60.0, 1.0, 2.0]
 
 
 def test_tick_not_due_when_recent_sync(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
