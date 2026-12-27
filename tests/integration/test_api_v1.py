@@ -165,6 +165,7 @@ def test_status(client: TestClient) -> None:
     status = client.get("/api/v1/status").json()
     assert status["api"] == "v1"
     assert status["scheduler"] is False
+    assert status["scheduler_error"] is None
     claude = next(p for p in status["providers"] if p["id"] == "claude")
     assert claude["last_scan_at"] is not None
     assert claude["probe_error"] is None

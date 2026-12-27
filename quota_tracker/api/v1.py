@@ -33,6 +33,7 @@ from quota_tracker.api.v1_models import (
     UsageReport,
 )
 from quota_tracker.config import AppConfig
+from quota_tracker.daemon import DaemonService
 from quota_tracker.db import PROVIDERS, apply_migrations, connect_db, list_provider_rows
 
 _CACHE_WRITES = "(t.cache_write_5m_tokens + t.cache_write_1h_tokens)"
@@ -269,8 +270,8 @@ def quota_report(
     return QuotaReport(windows=out)
 
 
-def _status(conn: sqlite3.Connection, scheduler: bool) -> Status:
-    """The daemon's version and when each provider was last read."""
+def _status(conn: sqlite3.Connection, service: DaemonService | None) -> Status:
+    """The version, whether the scheduler runs, and when each provider was last read."""
 
     providers = []
     for row in list_provider_rows(conn):
@@ -284,7 +285,12 @@ def _status(conn: sqlite3.Connection, scheduler: bool) -> Status:
                 probe_error=safe.get("last_probe_error"),
             )
         )
-    return Status(version=__version__, scheduler=scheduler, providers=providers)
+    return Status(
+        version=__version__,
+        scheduler=service is not None and service.scheduler_running,
+        scheduler_error=service.scheduler_error if service is not None else None,
+        providers=providers,
+    )
 
 
 def _set_labels(conn: sqlite3.Connection, labels: Labels) -> None:
@@ -307,15 +313,17 @@ def _set_labels(conn: sqlite3.Connection, labels: Labels) -> None:
         )
 
 
-def register_v1(app: FastAPI, *, db_path: Path, config: AppConfig, scheduler: bool) -> None:
+def register_v1(
+    app: FastAPI, *, db_path: Path, config: AppConfig, service: DaemonService | None
+) -> None:
     """Wire the ``/api/v1`` routes onto the app."""
 
     @app.get("/api/v1/status")
     def status() -> Status:
-        """The daemon's version, and when each provider was last read."""
+        """The version, whether the scheduler runs, and when each provider was last read."""
 
         with _database(db_path) as conn:
-            return _status(conn, scheduler)
+            return _status(conn, service)
 
     @app.put("/api/v1/labels/{provider_id}/{conversation_id}")
     def put_labels(

@@ -102,9 +102,14 @@ class ProviderStatus(BaseModel):
 
 
 class Status(BaseModel):
-    """The daemon, its version and its providers."""
+    """The daemon, its version, its scheduler and its providers.
+
+    ``scheduler`` is whether the loop that reads the providers is alive;
+    ``scheduler_error`` is why its last run failed, null once one succeeds.
+    """
 
     api: Literal["v1"] = "v1"
     version: str
     scheduler: bool
+    scheduler_error: str | None
     providers: list[ProviderStatus]

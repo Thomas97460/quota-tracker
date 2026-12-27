@@ -79,7 +79,7 @@ def _normalize_iso_param(value: str | None) -> str | None:
     return dt.isoformat()
 
 
-def _health_payload(db_path: Path, scheduler_enabled: bool) -> dict[str, object]:
+def _health_payload(db_path: Path, scheduler_running: bool) -> dict[str, object]:
     """Build the /api/health response."""
 
     conn = connect_db(str(db_path))
@@ -91,7 +91,7 @@ def _health_payload(db_path: Path, scheduler_enabled: bool) -> dict[str, object]
     return {
         "status": "ok",
         "database": {"path": str(db_path), "migrated": True},
-        "scheduler": {"enabled": scheduler_enabled},
+        "scheduler": {"enabled": scheduler_running},
         "providers": providers,
     }
 
@@ -110,7 +110,7 @@ def register_routes(
     def health() -> dict[str, object]:
         """Return health status, DB, scheduler, and provider summary."""
 
-        return _health_payload(db_path, service is not None)
+        return _health_payload(db_path, service is not None and service.scheduler_running)
 
     @app.get("/api/providers")
     def providers() -> dict[str, Any]:

@@ -79,7 +79,7 @@ The dashboard reads its own routes. Tools that keep their own view of the usage 
 - `GET /api/v1/usage`: tokens by kind (uncached input, cache read, cache written for 5 minutes or 1 hour, output and its reasoning part) and their cost at API prices, filtered by time, provider, conversation or label, grouped by day, hour, provider, model, conversation, subagent or label.
 - `PUT /api/v1/labels/{provider}/{conversation}`: labels on a conversation (a Claude Code session ID, a Codex thread ID), e.g. its project, to read the usage back by label.
 - `GET /api/v1/quotas`: each quota window's latest reading and history.
-- `GET /api/v1/status`: the version and when each provider was last read.
+- `GET /api/v1/status`: the version, whether the scheduler runs (and its last error), and when each provider was last read.
 
 ## Uninstall
 
